@@ -26,9 +26,14 @@ export function Home() {
             )}
           </div>
         </div>
-        <BookingForm className="booking bar" />
         <DestinationWindows />
       </div>
+      <section className="home-booking">
+        <div className="wrap">
+          <h2>Reserve sua estadia</h2>
+          <BookingForm className="booking bar" />
+        </div>
+      </section>
       {hasMoreDestinations && (
         <section className="wrap section before-section">
           <h2>{site.texts.homeDestinationsTitle}</h2>
