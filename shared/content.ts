@@ -3,6 +3,8 @@ export type Theme = {
   surface: string
   text: string
   dark: string
+  /** Esfumado sobre as fotos. Separado de dark para as fotos seguirem visíveis com áreas claras. */
+  shade: string
   primary: string
   onPrimary: string
   accent: string
@@ -71,6 +73,7 @@ export const defaultTheme: Theme = {
   surface: '#fff8ec',
   text: '#012825',
   dark: '#012825',
+  shade: '#012825',
   primary: '#01433f',
   onPrimary: '#f8e8ce',
   accent: '#bc9459',

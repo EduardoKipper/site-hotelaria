@@ -18,6 +18,7 @@ const themeVars = {
   '--surface': site.theme.surface,
   '--text': site.theme.text,
   '--dark': site.theme.dark,
+  '--shade': site.theme.shade,
   '--primary': site.theme.primary,
   '--on-primary': site.theme.onPrimary,
   '--accent': site.theme.accent,

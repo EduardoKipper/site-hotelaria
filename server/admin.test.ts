@@ -181,12 +181,18 @@ test('lista os pedidos de evento com as datas como foram escritas', async () => 
 })
 
 test('preparar o banco de novo só completa o que falta', async () => {
-  await query(`update settings set data = (data - 'eventsPhoto') || '{"brand":"Marca editada"}'`, [])
+  await query(
+    `update settings set data = (data - 'eventsPhoto' #- '{theme,shade}') || '{"brand":"Marca editada"}'`,
+    [],
+  )
+  await query(`update settings set data = jsonb_set(data, '{theme,dark}', '"#007d70"')`, [])
   await call('DELETE', 'admin/hoteis/hotel-da-lagoa')
   await prepareDatabase(exampleContent, query)
   const { site, hotels } = await content()
   assert.equal(site.brand, 'Marca editada')
   assert.deepEqual(site.eventsPhoto, exampleContent.site.eventsPhoto)
+  assert.equal(site.theme.dark, '#007d70')
+  assert.equal(site.theme.shade, exampleContent.site.theme.shade)
   assert.equal(hotels.length, 9)
 })
 

@@ -146,7 +146,12 @@ export async function readPhoto(id: string, query: Query) {
 
 /** Grava o conteúdo inicial se o banco estiver vazio. Se não, só completa os campos que o site ganhou depois. */
 export async function seedContent(content: Content, query: Query) {
-  const { rows } = await query('update settings set data = $1::jsonb || data returning id', [JSON.stringify(content.site)])
+  const { rows } = await query(
+    `update settings set data = $1::jsonb || data
+       || jsonb_build_object('theme', ($1::jsonb -> 'theme') || coalesce(data -> 'theme', '{}'))
+     returning id`,
+    [JSON.stringify(content.site)],
+  )
   if (rows.length > 0) return
   for (const table of ['destinations', 'hotels'] as const) {
     await query(

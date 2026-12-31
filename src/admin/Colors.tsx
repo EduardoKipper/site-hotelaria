@@ -10,7 +10,8 @@ const colors: { key: keyof Theme; label: string; variable: string }[] = [
   { key: 'surface', label: 'Fundo dos formulários', variable: '--surface' },
   { key: 'text', label: 'Texto', variable: '--text' },
   { key: 'dark', label: 'Áreas escuras, como topo e rodapé', variable: '--dark' },
-  { key: 'onPrimary', label: 'Texto sobre áreas escuras e botões', variable: '--on-primary' },
+  { key: 'shade', label: 'Esfumado sobre as fotos', variable: '--shade' },
+  { key: 'onPrimary', label: 'Texto sobre áreas escuras, fotos e botões', variable: '--on-primary' },
   { key: 'primary', label: 'Botões', variable: '--primary' },
   { key: 'accent', label: 'Destaques e linhas', variable: '--accent' },
 ]
@@ -19,6 +20,7 @@ const pairs: { front: keyof Theme; back: keyof Theme; where: string }[] = [
   { front: 'text', back: 'background', where: 'texto das páginas' },
   { front: 'text', back: 'surface', where: 'texto dos formulários' },
   { front: 'onPrimary', back: 'dark', where: 'texto do topo e do rodapé' },
+  { front: 'onPrimary', back: 'shade', where: 'texto sobre as fotos' },
   { front: 'onPrimary', back: 'primary', where: 'texto dos botões' },
   { front: 'dark', back: 'accent', where: 'botão do WhatsApp' },
   { front: 'dark', back: 'background', where: 'botões claros' },

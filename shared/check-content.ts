@@ -104,7 +104,7 @@ export function checkDestination(input: unknown): Checked<Omit<Destination, 'slu
   }
 }
 
-const themeKeys: (keyof Theme)[] = ['background', 'surface', 'text', 'dark', 'primary', 'onPrimary', 'accent']
+const themeKeys: (keyof Theme)[] = ['background', 'surface', 'text', 'dark', 'shade', 'primary', 'onPrimary', 'accent']
 
 /** Aceita só uma parte do site, como as cores, e confere as partes enviadas. */
 export function checkSite(input: unknown): Checked<Partial<SiteContent>> {

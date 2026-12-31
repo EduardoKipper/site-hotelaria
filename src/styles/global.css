@@ -108,7 +108,7 @@ ul {
 }
 
 .shade {
-  background: linear-gradient(to top, color-mix(in srgb, var(--dark) 85%, transparent), transparent 60%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--shade) 85%, transparent), transparent 60%);
 }
 
 .frame {
@@ -288,7 +288,7 @@ ul {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, color-mix(in srgb, var(--dark) 88%, transparent), transparent 65%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--shade) 88%, transparent), transparent 65%);
 }
 
 .window button {
@@ -645,7 +645,7 @@ ul {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, color-mix(in srgb, var(--dark) 92%, transparent) 15%, transparent 70%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--shade) 92%, transparent) 15%, transparent 70%);
 }
 
 .social-label {
