@@ -16,6 +16,7 @@ const themeVars = {
   '--text': site.theme.text,
   '--primary': site.theme.primary,
   '--on-primary': site.theme.onPrimary,
+  '--accent': site.theme.accent,
 } as CSSProperties
 
 export function Layout() {

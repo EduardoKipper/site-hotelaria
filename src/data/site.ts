@@ -4,11 +4,12 @@ import type { SiteContent } from './types.ts'
 export const site: SiteContent = {
   brand: 'Rede de Hotéis',
   theme: {
-    background: '#f6f5f1',
-    surface: '#e6e4da',
-    text: '#22261d',
-    primary: '#2f3a26',
-    onPrimary: '#ffffff',
+    background: '#f8e8ce',
+    surface: '#fff8ec',
+    text: '#012825',
+    primary: '#01433f',
+    onPrimary: '#f8e8ce',
+    accent: '#bc9459',
   },
   social: [
     { name: 'Instagram', url: 'https://www.instagram.com/' },
@@ -21,6 +22,6 @@ export const site: SiteContent = {
     socialTitle: 'Acompanhe a rede nas redes sociais',
     eventsIntro: 'O que acontece nos nossos hotéis.',
     careersIntro: 'Quer trabalhar em um dos nossos hotéis? O envio de currículo ficará nesta página.',
-    partnersIntro: 'Quer fazer negócio com a rede? O contato para parceiros ficará nesta página.',
+    partnersIntro: 'Para fornecedores, agências de turismo e outras empresas. O contato para parceiros ficará nesta página.',
   },
 }

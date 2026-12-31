@@ -4,6 +4,7 @@ export type Theme = {
   text: string
   primary: string
   onPrimary: string
+  accent: string
 }
 
 export type SiteContent = {

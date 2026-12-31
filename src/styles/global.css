@@ -32,6 +32,10 @@ main:focus {
   outline: none;
 }
 
+.site .header :focus-visible {
+  outline-color: var(--accent);
+}
+
 .skip-link {
   position: absolute;
   left: -999px;
@@ -55,7 +59,8 @@ main:focus {
   align-items: center;
   justify-content: space-between;
   padding: 1rem clamp(1rem, 5vw, 4rem);
-  background: var(--surface);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .brand {
@@ -71,8 +76,8 @@ main:focus {
 
 .header nav a:hover,
 .header nav a.active {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.4em;
 }
 
 main {
@@ -134,5 +139,6 @@ section {
 
 .footer {
   padding: 1.5rem clamp(1rem, 5vw, 4rem);
-  background: var(--surface);
+  background: var(--primary);
+  color: var(--on-primary);
 }
