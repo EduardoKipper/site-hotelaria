@@ -37,6 +37,8 @@ As senhas são cifradas pelo próprio banco, com a extensão `pgcrypto`. Depois 
 
 O movimento é desligado para quem pede menos animação no sistema (`prefers-reduced-motion`).
 
+Esqueceu a senha do admin no computador? Feche o `npm run dev` e rode `npm run senha-local`. Ele só mexe no banco local e mantém o resto dos dados.
+
 ## Reservas
 
 O botão "Reservar" pede hotel, datas e hóspedes. No admin, cada hotel tem um campo opcional para o link do HBook. Com ele, os dados seguem no endereço, como `checkin`, `checkout`, `adults` e `children`. Sem ele, abre o WhatsApp do hotel com a mensagem pronta. A regra fica em `shared/booking.ts`.

@@ -11,7 +11,8 @@
     "test": "node --test \"server/*.test.ts\"",
     "preview": "vite preview",
     "preparar-banco": "node scripts/prepare-neon.ts",
-    "preview:cloudflare": "npm run build && wrangler dev"
+    "preview:cloudflare": "npm run build && wrangler dev",
+    "senha-local": "node scripts/local-password.ts"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.2",
