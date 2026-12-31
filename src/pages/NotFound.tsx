@@ -1,11 +1,14 @@
 import { Link } from 'react-router'
+import { PageHeader } from '../components/PageHeader.tsx'
 
 export function NotFound() {
   return (
     <>
-      <h1>Página não encontrada</h1>
-      <p>
-        O endereço não existe ou mudou. <Link to="/hoteis">Ver todos os hotéis</Link>
+      <PageHeader title="Página não encontrada" intro="O endereço não existe ou mudou." />
+      <p className="wrap section">
+        <Link className="button" to="/hoteis">
+          Ver todos os hotéis
+        </Link>
       </p>
     </>
   )

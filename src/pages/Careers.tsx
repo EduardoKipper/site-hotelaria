@@ -1,11 +1,7 @@
+import { PageHeader } from '../components/PageHeader.tsx'
 import { site } from '../data/site.ts'
 
-// TODO: formulário com envio de currículo, depois de definido o servidor.
+// TODO (etapa 2): formulário com envio de currículo.
 export function Careers() {
-  return (
-    <>
-      <h1>Trabalhe conosco</h1>
-      <p>{site.texts.careersIntro}</p>
-    </>
-  )
+  return <PageHeader title="Trabalhe conosco" intro={site.texts.careersIntro} />
 }

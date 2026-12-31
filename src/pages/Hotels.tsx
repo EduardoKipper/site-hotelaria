@@ -1,15 +1,15 @@
-import { HotelCard } from '../components/HotelCard.tsx'
+import { HotelGrid } from '../components/HotelGrid.tsx'
+import { PageHeader } from '../components/PageHeader.tsx'
 import { hotels } from '../data/hotels.ts'
+import { site } from '../data/site.ts'
 
 export function Hotels() {
   return (
     <>
-      <h1>Hotéis</h1>
-      <ul className="grid">
-        {hotels.map((hotel) => (
-          <HotelCard key={hotel.slug} hotel={hotel} />
-        ))}
-      </ul>
+      <PageHeader title="Hotéis" intro={site.texts.hotelsIntro} />
+      <div className="wrap section">
+        <HotelGrid hotels={hotels} />
+      </div>
     </>
   )
 }
