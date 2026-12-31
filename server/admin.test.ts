@@ -6,6 +6,7 @@ import type { Content } from '../shared/content.ts'
 import { handleApi } from './api.ts'
 import type { Query } from './http.ts'
 import { openLocalDatabase } from './local-database.ts'
+import { prepareDatabase } from './setup.ts'
 
 let database: PGlite
 let query: Query
@@ -37,11 +38,10 @@ before(async () => {
 after(() => database.close())
 
 test('entrega o conteúdo na ordem do cadastro', async () => {
-  const { site, destinations, hotels, events } = await content()
+  const { site, destinations, hotels } = await content()
   assert.equal(site.brand, exampleContent.site.brand)
   assert.deepEqual(hotels.map((hotel) => hotel.slug), exampleContent.hotels.map((hotel) => hotel.slug))
   assert.equal(destinations.length, 5)
-  assert.equal(events.length, 3)
 })
 
 test('só cria o primeiro acesso quando permitido, e uma única vez', async () => {
@@ -64,7 +64,7 @@ test('não guarda a senha nem o código da sessão', async () => {
 test('fecha todas as rotas do admin para quem não entrou', async () => {
   const routes = [
     'PUT site', 'PUT senha', 'POST fotos', 'POST sair', 'POST hoteis', 'PUT hoteis/hotel-da-serra',
-    'DELETE hoteis/hotel-da-serra', 'POST destinos', 'DELETE eventos/noite-de-vinhos', 'GET curriculos',
+    'DELETE hoteis/hotel-da-serra', 'POST destinos', 'GET pedidos-de-evento', 'DELETE pedidos-de-evento/x', 'GET curriculos',
     'GET curriculos/x/arquivo', 'DELETE curriculos/x', 'GET parceiros', 'DELETE parceiros/x',
   ]
   for (const route of routes) {
@@ -124,13 +124,10 @@ test('cria, muda e apaga um hotel, sem repetir o endereço', async () => {
   assert.equal((await call('PUT', `admin/hoteis/${slug}`, hotel)).status, 404)
 })
 
-test('não deixa hotel sem destino nem evento sem hotel', async () => {
+test('não deixa hotel sem destino', async () => {
   const hotel = { ...exampleContent.hotels[0], destination: 'nao-existe' }
   assert.ok((await (await call('POST', 'admin/hoteis', hotel)).json()).errors.destination)
   assert.equal((await call('DELETE', 'admin/destinos/gramado')).status, 409)
-  assert.equal((await call('DELETE', 'admin/hoteis/hotel-da-serra')).status, 409)
-  const event = { ...exampleContent.events[0], hotel: '' }
-  assert.equal((await call('POST', 'admin/eventos', event)).status, 201)
 })
 
 test('guarda a foto, entrega igual e apaga as esquecidas', async () => {
@@ -171,6 +168,26 @@ test('lista, busca, baixa e apaga currículos', async () => {
   assert.match(file.headers.get('content-disposition')!, /^attachment/)
   await call('DELETE', `admin/curriculos/${id}`)
   assert.equal((await list('')).total, 31)
+})
+
+test('lista os pedidos de evento com as datas como foram escritas', async () => {
+  const body = { name: 'Ana', email: 'a@example.com', phone: '51900000000', consent: 'yes', startDate: '2027-03-12', endDate: '2027-03-14', destination: 'Gramado, RS', guests: '80' }
+  assert.equal((await call('POST', 'pedidos-de-evento', body, { cookie: '' })).status, 201)
+  const { items, total } = await (await call('GET', 'admin/pedidos-de-evento?busca=gramado')).json()
+  assert.equal(total, 1)
+  assert.deepEqual([items[0].startDate, items[0].endDate, items[0].guests, items[0].company], ['2027-03-12', '2027-03-14', 80, null])
+  await call('DELETE', `admin/pedidos-de-evento/${items[0].id}`)
+  assert.equal((await (await call('GET', 'admin/pedidos-de-evento')).json()).total, 0)
+})
+
+test('preparar o banco de novo só completa o que falta', async () => {
+  await query(`update settings set data = (data - 'eventsPhoto') || '{"brand":"Marca editada"}'`, [])
+  await call('DELETE', 'admin/hoteis/hotel-da-lagoa')
+  await prepareDatabase(exampleContent, query)
+  const { site, hotels } = await content()
+  assert.equal(site.brand, 'Marca editada')
+  assert.deepEqual(site.eventsPhoto, exampleContent.site.eventsPhoto)
+  assert.equal(hotels.length, 9)
 })
 
 test('troca a senha e encerra as outras sessões', async () => {

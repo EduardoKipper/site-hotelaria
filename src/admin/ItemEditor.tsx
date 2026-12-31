@@ -7,7 +7,7 @@ import { useContent } from './content.ts'
 import { EditForm, type Change } from './EditForm.tsx'
 
 type Props<T> = {
-  kind: 'hoteis' | 'destinos' | 'eventos'
+  kind: 'hoteis' | 'destinos'
   /** Nome do tipo no meio de uma frase, como "hotel". */
   noun: string
   items: (T & { slug: string })[]

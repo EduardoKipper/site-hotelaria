@@ -6,7 +6,6 @@ import { api } from './api.ts'
 import { Colors } from './Colors.tsx'
 import { ContentContext, loadContent } from './content.ts'
 import { DestinationEditor, Destinations } from './Destinations.tsx'
-import { EventEditor, Events } from './Events.tsx'
 import { HotelEditor, Hotels } from './Hotels.tsx'
 import { Password } from './Password.tsx'
 import { SignIn, type User } from './SignIn.tsx'
@@ -17,9 +16,9 @@ import './admin.css'
 const links = [
   { to: '/hoteis', label: 'Hotéis' },
   { to: '/destinos', label: 'Destinos' },
-  { to: '/eventos', label: 'Eventos' },
   { to: '/textos', label: 'Textos e redes' },
   { to: '/cores', label: 'Cores' },
+  { to: '/eventos', label: 'Pedidos de evento' },
   { to: '/curriculos', label: 'Currículos' },
   { to: '/parceiros', label: 'Parceiros' },
   { to: '/senha', label: 'Trocar senha' },
@@ -36,9 +35,18 @@ const router = createBrowserRouter(
         { path: 'destinos', element: <Destinations /> },
         { path: 'destinos/novo', element: <DestinationEditor key="novo" /> },
         { path: 'destinos/editar/:slug', element: <DestinationEditor /> },
-        { path: 'eventos', element: <Events /> },
-        { path: 'eventos/novo', element: <EventEditor key="novo" /> },
-        { path: 'eventos/editar/:slug', element: <EventEditor /> },
+        {
+          path: 'eventos',
+          element: (
+            <Submissions
+              key="eventos"
+              kind="pedidos-de-evento"
+              title="Pedidos de evento"
+              empty="Nenhum pedido chegou ainda. Eles vêm da página Eventos."
+              count={(total) => (total === 1 ? '1 pedido' : `${total} pedidos`)}
+            />
+          ),
+        },
         { path: 'textos', element: <Texts /> },
         { path: 'cores', element: <Colors /> },
         {

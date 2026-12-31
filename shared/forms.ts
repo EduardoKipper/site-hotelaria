@@ -14,6 +14,14 @@ export const areas = [
 
 export const partnerTypes = ['Fornecedor', 'Agência de turismo', 'Outro']
 
+export const eventTypes = [
+  'Reunião ou treinamento',
+  'Congresso ou convenção',
+  'Casamento',
+  'Aniversário ou festa',
+  'Outro',
+]
+
 export type Values = Record<string, string>
 export type Errors = Record<string, string>
 
@@ -27,6 +35,8 @@ const limits: Record<string, number> = {
   type: 60,
   message: 2000,
   resumeName: 200,
+  destination: 120,
+  schedule: 100,
 }
 
 function check(values: Values, required: Record<string, string>): Errors {
@@ -70,5 +80,29 @@ export function checkPartner(values: Values): Errors {
     message: 'Conte o que sua empresa oferece.',
   })
   if (!errors.type && !partnerTypes.includes(values.type)) errors.type = 'Escolha um tipo da lista.'
+  return errors
+}
+
+function isDate(value: string) {
+  const date = new Date(`${value}T00:00Z`)
+  return /^20\d\d-\d\d-\d\d$/.test(value) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
+}
+
+export function checkEventRequest(values: Values): Errors {
+  const errors = check(values, {
+    name: 'Informe seu nome.',
+    email: 'Informe seu e-mail.',
+    phone: 'Informe seu telefone.',
+  })
+  for (const field of ['startDate', 'endDate']) {
+    if (values[field] && !isDate(values[field])) errors[field] = 'Confira a data.'
+  }
+  if (!errors.startDate && !errors.endDate && values.startDate && values.endDate && values.endDate < values.startDate) {
+    errors.endDate = 'Escolha a data de início ou uma depois dela.'
+  }
+  if (values.type && !eventTypes.includes(values.type)) errors.type = 'Escolha um tipo da lista.'
+  if (values.guests?.trim() && !/^[1-9]\d{0,4}$/.test(values.guests.trim())) {
+    errors.guests = 'Use só números, até 99999.'
+  }
   return errors
 }

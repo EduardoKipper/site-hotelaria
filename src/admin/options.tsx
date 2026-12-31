@@ -1,4 +1,4 @@
-import type { Destination, Hotel } from '../../shared/content.ts'
+import type { Destination } from '../../shared/content.ts'
 import { stateName } from '../../shared/states.ts'
 import { byName } from '../../shared/text.ts'
 
@@ -15,13 +15,5 @@ export function DestinationOptions({ destinations }: { destinations: Destination
         </option>
       ))}
     </optgroup>
-  ))
-}
-
-export function HotelOptions({ hotels }: { hotels: Hotel[] }) {
-  return [...hotels].sort(byName).map((hotel) => (
-    <option key={hotel.slug} value={hotel.slug}>
-      {hotel.name}
-    </option>
   ))
 }

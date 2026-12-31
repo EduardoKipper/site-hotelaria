@@ -1,4 +1,4 @@
-import { checkApplication, checkPartner, MAX_RESUME_BYTES, type Values } from '../shared/forms.ts'
+import { checkApplication, checkEventRequest, checkPartner, MAX_RESUME_BYTES, type Values } from '../shared/forms.ts'
 import { plain } from '../shared/text.ts'
 import { base64Size, failure, invalid, json, type Query } from './http.ts'
 
@@ -46,6 +46,24 @@ export async function savePartner(values: Values, query: Query) {
   return json(201, { ok: true })
 }
 
+export async function saveEventRequest(values: Values, query: Query) {
+  const errors = checkEventRequest(values)
+  if (Object.keys(errors).length > 0) return invalid(errors)
+
+  const { name, company, phone, email, startDate, endDate, destination, hotel, type, guests, schedule, message } = values
+  await query(
+    `insert into event_requests (name, phone, email, company, start_date, end_date, destination, hotel, type, guests, schedule, message)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    [
+      name.trim(),
+      phone.trim(),
+      email.trim(),
+      ...[company, startDate, endDate, destination, hotel, type, guests, schedule, message].map(optional),
+    ],
+  )
+  return json(201, { ok: true })
+}
+
 const lists = {
   curriculos: {
     table: 'applications',
@@ -56,6 +74,12 @@ const lists = {
     table: 'partners',
     columns: 'id, company, type, name, email, phone, message, created_at as "createdAt"',
     searched: `concat_ws(' ', company, type, name, email, phone, message)`,
+  },
+  'pedidos-de-evento': {
+    table: 'event_requests',
+    columns: `id, name, company, phone, email, start_date::text as "startDate", end_date::text as "endDate", destination,
+      hotel, type, guests, schedule, message, created_at as "createdAt"`,
+    searched: `concat_ws(' ', name, company, phone, email, destination, hotel, type, schedule, message)`,
   },
 }
 export type SubmissionKind = keyof typeof lists

@@ -7,14 +7,31 @@ type FieldProps = {
   name: string
   label: string
   hint?: string
-  type?: 'text' | 'email' | 'tel' | 'file' | 'textarea'
+  type?: 'text' | 'email' | 'tel' | 'date' | 'file' | 'textarea'
   autoComplete?: string
   accept?: string
+  min?: string
+  inputMode?: 'numeric'
+  disabled?: boolean
+  onChange?: (value: string) => void
   options?: string[]
   emptyOption?: string
+  /** Opções em grupos, no lugar de options. */
+  children?: ReactNode
 }
 
-export function Field({ name, label, hint, type = 'text', options, emptyOption, ...input }: FieldProps) {
+export function Field({
+  name,
+  label,
+  hint,
+  type = 'text',
+  disabled,
+  onChange,
+  options,
+  emptyOption,
+  children,
+  ...input
+}: FieldProps) {
   const id = useId()
   const error = useContext(ErrorsContext)[name]
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ')
@@ -23,6 +40,8 @@ export function Field({ name, label, hint, type = 'text', options, emptyOption, 
     name,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy || undefined,
+    disabled,
+    onChange: onChange && ((event: { target: { value: string } }) => onChange(event.target.value)),
   }
 
   return (
@@ -33,10 +52,11 @@ export function Field({ name, label, hint, type = 'text', options, emptyOption, 
           {hint}
         </p>
       )}
-      {options ? (
+      {options || children ? (
         <select {...shared} defaultValue="">
           <option value="">{emptyOption}</option>
-          {options.map((option) => (
+          {children}
+          {options?.map((option) => (
             <option key={option}>{option}</option>
           ))}
         </select>

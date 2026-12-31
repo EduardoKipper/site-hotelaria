@@ -13,15 +13,37 @@ type Submission = {
   area?: string
   hotel?: string | null
   resumeName?: string
-  company?: string
-  type?: string
+  company?: string | null
+  type?: string | null
+  startDate?: string | null
+  endDate?: string | null
+  destination?: string | null
+  guests?: number | null
+  schedule?: string | null
 }
 type Result = { items: Submission[]; total: number; pageSize: number }
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' })
 
+const brazilian = (date: string) => date.split('-').reverse().join('/')
+
+/** Título e linhas de resumo de cada envio, sem os campos que ficaram vazios. */
+function describe(kind: Props['kind'], item: Submission): [title: string, ...lines: string[]] {
+  const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', ')
+  if (kind === 'parceiros') return [item.company ?? '', `${item.type}, por ${item.name}`]
+  if (kind === 'curriculos') return [item.name, joined(item.area, item.hotel)]
+  const days = [...new Set([item.startDate, item.endDate].filter((date) => typeof date === 'string'))]
+  return [
+    item.name,
+    item.company ?? '',
+    joined(item.type, item.guests ? `${item.guests} ${item.guests === 1 ? 'participante' : 'participantes'}` : null),
+    joined(item.hotel, item.destination),
+    joined(days.map(brazilian).join(' a '), item.schedule),
+  ]
+}
+
 type Props = {
-  kind: 'curriculos' | 'parceiros'
+  kind: 'curriculos' | 'parceiros' | 'pedidos-de-evento'
   title: string
   empty: string
   count: (total: number) => string
@@ -99,36 +121,39 @@ export function Submissions({ kind, title, empty, count }: Props) {
       )}
       {result?.items.length === 0 && <p>{search ? 'Nada combina com essa busca.' : empty}</p>}
       <ul className="submissions">
-        {result?.items.map((item) => (
-          <li key={item.id}>
-            <div>
-              <h2>{item.company ?? item.name}</h2>
-              <p>
-                {item.company ? `${item.type}, por ${item.name}` : [item.area, item.hotel].filter(Boolean).join(', ')}
-              </p>
-              <p>{dateFormat.format(new Date(item.createdAt))}</p>
-            </div>
-            <div>
-              <p>
-                <a href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a>
-              </p>
-              <p>
-                <a href={`tel:${item.phone.replace(/[^\d+]/g, '')}`}>{item.phone}</a>
-              </p>
-              {item.message && <p className="submission-message">{item.message}</p>}
-            </div>
-            <div className="submission-actions">
-              {item.resumeName && (
-                <a className="button" href={`/api/admin/curriculos/${item.id}/arquivo`}>
-                  Baixar currículo
-                </a>
-              )}
-              <button type="button" className="quiet-button danger" onClick={() => void remove(item)}>
-                Apagar
-              </button>
-            </div>
-          </li>
-        ))}
+        {result?.items.map((item) => {
+          const [heading, ...lines] = describe(kind, item)
+          return (
+            <li key={item.id}>
+              <div>
+                <h2>{heading}</h2>
+                {lines.filter(Boolean).map((line, index) => (
+                  <p key={index}>{line}</p>
+                ))}
+                <p className="submission-date">Enviado em {dateFormat.format(new Date(item.createdAt))}</p>
+              </div>
+              <div>
+                <p>
+                  <a href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a>
+                </p>
+                <p>
+                  <a href={`tel:${item.phone.replace(/[^\d+]/g, '')}`}>{item.phone}</a>
+                </p>
+                {item.message && <p className="submission-message">{item.message}</p>}
+              </div>
+              <div className="submission-actions">
+                {item.resumeName && (
+                  <a className="button" href={`/api/admin/curriculos/${item.id}/arquivo`}>
+                    Baixar currículo
+                  </a>
+                )}
+                <button type="button" className="quiet-button danger" onClick={() => void remove(item)}>
+                  Apagar
+                </button>
+              </div>
+            </li>
+          )
+        })}
       </ul>
       {lastPage > 1 && (
         <nav className="pages" aria-label="Páginas">

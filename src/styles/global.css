@@ -775,37 +775,6 @@ section.section > h2 {
   margin-bottom: 2rem;
 }
 
-.event-list {
-  display: grid;
-  gap: clamp(3rem, 7vw, 6rem);
-}
-
-.event {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: clamp(1.5rem, 5vw, 5rem);
-  align-items: center;
-}
-
-.event .frame {
-  height: clamp(18rem, 34vw, 30rem);
-  border-radius: 0.75rem;
-}
-
-.event:nth-child(even) .frame {
-  order: 1;
-}
-
-.event-when {
-  margin-block: 0.75rem 1rem;
-  font-size: 1.25rem;
-}
-
-.event .text-link {
-  display: inline-block;
-  margin-top: 1rem;
-}
-
 /* Formulários */
 
 .form-page {
@@ -842,8 +811,30 @@ section.section > h2 {
   align-items: start;
 }
 
+.form-section {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-section legend {
+  margin-bottom: 1rem;
+  padding: 0;
+  font-family: Marcellus, serif;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
 .field {
   min-width: 0;
+}
+
+.site .field :disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .field > label {
@@ -1124,6 +1115,11 @@ html:has(.booking-dialog[open]) {
     box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--dark) 45%, transparent);
   }
 
+  /* Nos formulários, o botão fixo cobriria os campos e o de enviar. */
+  .site:has(.form-page) .header .reserve {
+    display: none;
+  }
+
   .site .hotel-hero-actions .button.gold {
     display: none;
   }
@@ -1222,8 +1218,7 @@ html:has(.booking-dialog[open]) {
   }
 
   .social,
-  .hotel-body,
-  .event {
+  .hotel-body {
     grid-template-columns: 1fr;
   }
 
@@ -1243,10 +1238,6 @@ html:has(.booking-dialog[open]) {
 
   .gallery {
     grid-template-columns: 1fr;
-  }
-
-  .event:nth-child(even) .frame {
-    order: 0;
   }
 
   .contact {

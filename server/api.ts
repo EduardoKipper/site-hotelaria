@@ -8,6 +8,7 @@ import {
   listSubmissions,
   readResume,
   saveApplication,
+  saveEventRequest,
   savePartner,
 } from './submissions.ts'
 
@@ -35,6 +36,7 @@ async function readBody(request: Request): Promise<Body | Response> {
 const publicForms: Record<string, (values: Values, query: Query) => Promise<Response>> = {
   curriculos: saveApplication,
   parceiros: savePartner,
+  'pedidos-de-evento': saveEventRequest,
 }
 
 async function handlePublic(request: Request, path: string[], query: Query) {

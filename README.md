@@ -15,7 +15,7 @@ Para ver o site cheio, com 500 hotéis em 300 destinos inventados, use `npm run 
 
 ## Admin
 
-O painel fica em `/admin`. Nele se mudam cores, textos, redes sociais, hotéis, destinos e eventos, e se leem os currículos e as propostas de parceiros.
+O painel fica em `/admin`. Nele se mudam cores, textos, redes sociais, hotéis e destinos, e se leem os pedidos de evento, os currículos e as propostas de parceiros.
 
 No computador, a primeira visita a `/admin` pede para criar o acesso. Essa tela só funciona no próprio computador, e só enquanto não existe nenhum acesso.
 

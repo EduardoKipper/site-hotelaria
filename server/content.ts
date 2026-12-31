@@ -1,6 +1,5 @@
 import {
   checkDestination,
-  checkEvent,
   checkHotel,
   checkSite,
   MAX_PHOTO_BYTES,
@@ -17,7 +16,7 @@ const items = (table: string) =>
 export async function readContent(query: Query) {
   const { rows } = await query(
     `select json_build_object('site', (select data from settings), 'destinations', ${items('destinations')},
-       'hotels', ${items('hotels')}, 'events', ${items('events')})::text as body
+       'hotels', ${items('hotels')})::text as body
      where exists (select 1 from settings)`,
     [],
   )
@@ -42,7 +41,7 @@ const kinds: Record<string, Kind> = {
     check: checkHotel,
     title: (value) => (value as { name: string }).name,
     link: ['destination', 'Escolha um destino da lista.'],
-    inUse: 'Este hotel tem eventos. Apague os eventos ou troque o hotel deles antes.',
+    inUse: '',
   },
   destinos: {
     table: 'destinations',
@@ -50,13 +49,6 @@ const kinds: Record<string, Kind> = {
     title: (value) => (value as { name: string }).name,
     link: null,
     inUse: 'Este destino tem hotéis. Apague os hotéis ou troque o destino deles antes.',
-  },
-  eventos: {
-    table: 'events',
-    check: checkEvent,
-    title: (value) => (value as { title: string }).title,
-    link: ['hotel', 'Escolha um hotel da lista.'],
-    inUse: '',
   },
 }
 export const isContentKind = (kind: string) => Object.hasOwn(kinds, kind)
@@ -152,11 +144,11 @@ export async function readPhoto(id: string, query: Query) {
   })
 }
 
-/** Grava o conteúdo inicial, só se o banco ainda estiver vazio. */
+/** Grava o conteúdo inicial se o banco estiver vazio. Se não, só completa os campos que o site ganhou depois. */
 export async function seedContent(content: Content, query: Query) {
-  const { rows } = await query('select 1 from settings', [])
+  const { rows } = await query('update settings set data = $1::jsonb || data returning id', [JSON.stringify(content.site)])
   if (rows.length > 0) return
-  for (const table of ['destinations', 'hotels', 'events'] as const) {
+  for (const table of ['destinations', 'hotels'] as const) {
     await query(
       `insert into ${table} (slug, data)
        select value ->> 'slug', value - 'slug' from jsonb_array_elements($1::jsonb) with ordinality

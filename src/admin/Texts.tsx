@@ -7,7 +7,7 @@ import { EditForm } from './EditForm.tsx'
 import { PhotoField, TextField } from './fields.tsx'
 
 type TextKey = keyof SiteContent['texts']
-type PhotoKey = 'interludePhoto' | 'careersPhoto' | 'partnersPhoto'
+type PhotoKey = 'interludePhoto' | 'eventsPhoto' | 'careersPhoto' | 'partnersPhoto'
 type Draft = Omit<SiteContent, 'theme'>
 
 const groups: { title: string; texts: [TextKey, string][]; photo?: [PhotoKey, string] }[] = [
@@ -38,8 +38,12 @@ const groups: { title: string; texts: [TextKey, string][]; photo?: [PhotoKey, st
     texts: [
       ['hotelsIntro', 'Hotéis'],
       ['destinationsIntro', 'Destinos'],
-      ['eventsIntro', 'Eventos'],
     ],
+  },
+  {
+    title: 'Eventos',
+    texts: [['eventsIntro', 'Texto de abertura']],
+    photo: ['eventsPhoto', 'Foto'],
   },
   {
     title: 'Trabalhe conosco',

@@ -17,6 +17,7 @@ export type SiteContent = {
   theme: Theme
   social: SocialLink[]
   interludePhoto: Photo
+  eventsPhoto: Photo
   careersPhoto: Photo
   partnersPhoto: Photo
   texts: {
@@ -63,16 +64,7 @@ export type Hotel = {
   bookingUrl?: string
 }
 
-export type HotelEvent = {
-  slug: string
-  title: string
-  hotel: string
-  when: string
-  description: string
-  photo: Photo
-}
-
-export type Content = { site: SiteContent; destinations: Destination[]; hotels: Hotel[]; events: HotelEvent[] }
+export type Content = { site: SiteContent; destinations: Destination[]; hotels: Hotel[] }
 
 export const defaultTheme: Theme = {
   background: '#f8e8ce',

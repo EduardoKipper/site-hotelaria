@@ -26,6 +26,7 @@ export const site: SiteContent = {
     },
   ],
   interludePhoto: unsplash('1662735090003-2f0215886b8b', 'Caminho de terra no meio da mata'),
+  eventsPhoto: unsplash('1768497262022-2afdf6b1266f', 'Brinde com taças de vinho sobre a mesa posta'),
   careersPhoto: unsplash('1791608768612-cd95c4be89ce', 'Fachada antiga com sacadas e palmeiras'),
   partnersPhoto: unsplash('1709114107937-6dec855d9ab5', 'Mesa com tigelas de comida brasileira'),
   texts: {
@@ -39,7 +40,7 @@ export const site: SiteContent = {
     socialText: 'Quartos, passeios e a agenda dos hotéis, durante o ano todo.',
     hotelsIntro: 'Escolha um hotel para ver fotos, conhecer a estrutura e falar com a equipe.',
     destinationsIntro: 'Escolha um lugar para ver os hotéis de lá.',
-    eventsIntro: 'Música, vinho e cozinha regional nos nossos hotéis.',
+    eventsIntro: 'Precisa de um espaço para o seu evento? Conte o que está planejando e a equipe entra em contato.',
     careersIntro: 'Quer trabalhar em um dos nossos hotéis? Envie seu currículo e escolha a área.',
     partnersIntro:
       'Para fornecedores, agências de turismo e outras empresas. Conte o que vocês fazem.',

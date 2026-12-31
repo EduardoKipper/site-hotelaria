@@ -22,6 +22,24 @@ create table if not exists partners (
   created_at timestamptz not null default now()
 );
 
+create table if not exists event_requests (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  company text,
+  phone text not null,
+  email text not null,
+  start_date date,
+  end_date date,
+  destination text,
+  hotel text,
+  type text,
+  guests integer,
+  schedule text,
+  message text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists event_requests_created_at on event_requests (created_at desc);
 create index if not exists applications_created_at on applications (created_at desc);
 create index if not exists partners_created_at on partners (created_at desc);
 
@@ -45,12 +63,16 @@ create table if not exists hotels (
   destination text not null generated always as (data ->> 'destination') stored references destinations (slug)
 );
 
+-- Agenda que a página Eventos mostrava antes do formulário. Fica guardada, mas o site não usa mais.
 create table if not exists events (
   slug text primary key,
   position bigint generated always as identity,
   data jsonb not null,
-  hotel text generated always as (nullif(data ->> 'hotel', '')) stored references hotels (slug)
+  hotel text generated always as (nullif(data ->> 'hotel', '')) stored
 );
+
+-- Um evento guardado não impede de apagar o hotel dele.
+alter table events drop constraint if exists events_hotel_fkey;
 
 create index if not exists hotels_destination on hotels (destination);
 create index if not exists events_hotel on events (hotel);

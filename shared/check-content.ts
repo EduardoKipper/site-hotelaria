@@ -3,7 +3,6 @@ import {
   textKeys,
   type Destination,
   type Hotel,
-  type HotelEvent,
   type Photo,
   type SiteContent,
   type SocialLink,
@@ -105,21 +104,6 @@ export function checkDestination(input: unknown): Checked<Omit<Destination, 'slu
   }
 }
 
-export function checkEvent(input: unknown): Checked<Omit<HotelEvent, 'slug'>> {
-  const source = record(input)
-  const errors: Errors = {}
-  return {
-    errors,
-    value: {
-      title: text(source, 'title', errors, 100),
-      hotel: text(source, 'hotel', errors, 100, 'hotel', ''),
-      when: text(source, 'when', errors, 100),
-      description: text(source, 'description', errors, 600),
-      photo: photo(source.photo, errors, 'photo'),
-    },
-  }
-}
-
 const themeKeys: (keyof Theme)[] = ['background', 'surface', 'text', 'dark', 'primary', 'onPrimary', 'accent']
 
 /** Aceita só uma parte do site, como as cores, e confere as partes enviadas. */
@@ -161,7 +145,7 @@ export function checkSite(input: unknown): Checked<Partial<SiteContent>> {
       }
     })
   }
-  for (const key of ['interludePhoto', 'careersPhoto', 'partnersPhoto'] as const) {
+  for (const key of ['interludePhoto', 'eventsPhoto', 'careersPhoto', 'partnersPhoto'] as const) {
     if (key in source) value[key] = photo(source[key], errors, key)
   }
   return { value, errors }

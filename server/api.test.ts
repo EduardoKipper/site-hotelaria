@@ -84,6 +84,15 @@ test('grava parceiro como texto comum', async () => {
   assert.equal(rows[0].message, partner.message)
 })
 
+test('pedido de evento exige só o contato e confere o resto', async () => {
+  assert.equal((await post('/api/pedidos-de-evento', person)).status, 201)
+  const bad = { ...person, startDate: '2027-02-30', endDate: 'x', type: 'Rave', guests: '-3' }
+  const { errors } = await (await post('/api/pedidos-de-evento', bad)).json()
+  assert.deepEqual(Object.keys(errors).sort(), ['endDate', 'guests', 'startDate', 'type'])
+  const reversed = await post('/api/pedidos-de-evento', { ...person, startDate: '2027-03-02', endDate: '2027-03-01' })
+  assert.deepEqual(Object.keys((await reversed.json()).errors), ['endDate'])
+})
+
 test('finge aceitar robôs, sem gravar', async () => {
   const total = await count('partners')
   assert.equal((await post('/api/parceiros', { ...partner, website: 'http://spam' })).status, 201)
