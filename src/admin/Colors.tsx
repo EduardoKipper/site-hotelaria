@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
 import { defaultTheme, type Theme } from '../../shared/content.ts'
 import { AdminPage } from './AdminPage.tsx'
 import { api } from './api.ts'
 import { useContent } from './content.ts'
 import { EditForm } from './EditForm.tsx'
+import { Preview } from './Preview.tsx'
 
 const colors: { key: keyof Theme; label: string; variable: string }[] = [
   { key: 'background', label: 'Fundo das páginas', variable: '--background' },
@@ -41,22 +41,11 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05)
 }
 
-/** Mostra a home de verdade, com as cores ainda não salvas. */
-function Preview({ theme }: { theme: Theme }) {
-  const frame = useRef<HTMLIFrameElement>(null)
-
-  function paint() {
-    const page = frame.current?.contentDocument
-    if (!page?.head) return
-    const style = page.getElementById('cores-da-previa') ?? page.head.appendChild(page.createElement('style'))
-    style.id = 'cores-da-previa'
-    const rules = colors.filter(({ key }) => isColor(theme[key]))
-    style.textContent = `.site { ${rules.map(({ key, variable }) => `${variable}: ${theme[key]} !important;`).join(' ')} }`
-  }
-  useEffect(paint)
-
-  return <iframe ref={frame} className="preview" title="Prévia do site" src="/#previa" onLoad={paint} />
-}
+const css = (theme: Theme) =>
+  colors
+    .filter(({ key }) => isColor(theme[key]))
+    .map(({ key, variable }) => `${variable}: ${theme[key]} !important;`)
+    .join(' ')
 
 export function Colors() {
   const { content, reload } = useContent()
@@ -116,7 +105,7 @@ export function Colors() {
                   Voltar às cores originais
                 </button>
               </div>
-              <Preview theme={theme} />
+              <Preview css={css(theme)} />
             </div>
           )
         }}

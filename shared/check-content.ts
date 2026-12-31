@@ -6,15 +6,19 @@ import {
   type Photo,
   type SiteContent,
   type SocialLink,
+  type Spot,
+  type Texture,
   type Theme,
 } from './content.ts'
 import type { Errors } from './forms.ts'
+import { coordinate, inBrazil } from './geo.ts'
 import { stateNames } from './states.ts'
 
 export const MAX_PHOTO_BYTES = 800 * 1024
 export const MAX_GALLERY = 12
 export const MAX_SOCIAL = 4
 export const MIN_PASSWORD = 10
+export const MAX_SPOTS = 12
 
 type Source = Record<string, unknown>
 export type Checked<T> = { value: T; errors: Errors }
@@ -87,21 +91,82 @@ export function checkHotel(input: unknown): Checked<Omit<Hotel, 'slug'>> {
   }
 }
 
+function state(source: Source, errors: Errors, path = 'state') {
+  const value = text(source, 'state', errors, 2, path, 'Escolha um estado.')
+  if (!errors[path] && !Object.hasOwn(stateNames, value)) errors[path] = 'Escolha um estado da lista.'
+  return value
+}
+
+/** Latitude e longitude, as duas ou nenhuma. */
+function place(source: Source, errors: Errors, prefix = '') {
+  const lat = coordinate(source.lat)
+  const lng = coordinate(source.lng)
+  if (lat === undefined && lng === undefined) return null
+  const point = { lat: lat ?? NaN, lng: lng ?? NaN }
+  if (!inBrazil(point)) {
+    errors[`${prefix}${point.lat >= -34 && point.lat <= 5.5 ? 'lng' : 'lat'}`] = 'Use um lugar do Brasil. Exemplo: -29,3788 e -50,8739'
+  }
+  return point
+}
+
 export function checkDestination(input: unknown): Checked<Omit<Destination, 'slug'>> {
   const source = record(input)
   const errors: Errors = {}
-  const state = text(source, 'state', errors, 2, 'state', 'Escolha um estado.')
-  if (!errors.state && !Object.hasOwn(stateNames, state)) errors.state = 'Escolha um estado da lista.'
   return {
     errors,
     value: {
       name: text(source, 'name', errors, 80),
-      state,
+      state: state(source, errors),
       description: text(source, 'description', errors, 160),
       photo: photo(source.photo, errors, 'photo'),
+      ...place(source, errors),
       featured: source.featured === true,
     },
   }
+}
+
+const between = (value: unknown, from: number, to: number, normal: number) => {
+  const number = Math.round(Number(value))
+  return Number.isFinite(number) ? Math.min(to, Math.max(from, number)) : normal
+}
+
+function checkTexture(input: unknown, errors: Errors): Texture {
+  const source = record(input)
+  const kind = (['linho', 'imagem', 'lisa'] as const).find((item) => item === source.kind) ?? 'linho'
+  const [image, original] = [source.image, source.source].map((value) =>
+    typeof value === 'string' && /^\/api\/fotos\/[0-9a-f-]{36}$/.test(value) ? value : '',
+  )
+  if (kind === 'imagem' && !image) errors['texture.image'] = 'Envie uma imagem para a textura.'
+  return {
+    kind,
+    relief: source.relief === true,
+    image,
+    source: original,
+    keepColors: source.keepColors === true,
+    strength: between(source.strength, 10, 100, 40),
+    size: between(source.size, 80, 1200, 360),
+    mirror: source.mirror === true,
+  }
+}
+
+function checkSpots(input: unknown, errors: Errors): Spot[] {
+  const spots = list(input).slice(0, 1000).map((item, index): Spot => {
+    const source = record(item)
+    const path = `spots.${index}`
+    const point = place(source, errors, `${path}.`)
+    if (!point) errors[`${path}.lat`] = 'Informe a latitude e a longitude.'
+    return {
+      name: text(source, 'name', errors, 60, `${path}.name`),
+      place: text(source, 'place', errors, 80, `${path}.place`),
+      state: state(source, errors, `${path}.state`),
+      lat: point?.lat ?? 0,
+      lng: point?.lng ?? 0,
+    }
+  })
+  for (const [code, items] of Map.groupBy(spots, (spot) => spot.state)) {
+    if (items.length > MAX_SPOTS) errors.spots = `Use até ${MAX_SPOTS} pontos por estado. Confira ${stateNames[code] ?? code}.`
+  }
+  return spots
 }
 
 const themeKeys: (keyof Theme)[] = ['background', 'surface', 'text', 'dark', 'shade', 'primary', 'onPrimary', 'accent']
@@ -122,6 +187,8 @@ export function checkSite(input: unknown): Checked<Partial<SiteContent>> {
       }),
     ) as Theme
   }
+  if ('texture' in source) value.texture = checkTexture(source.texture, errors)
+  if ('spots' in source) value.spots = checkSpots(source.spots, errors)
   if ('brand' in source) value.brand = text(source, 'brand', errors, 60)
   if ('texts' in source) {
     const texts = record(source.texts)

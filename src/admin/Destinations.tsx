@@ -3,7 +3,7 @@ import { stateName, stateNames } from '../../shared/states.ts'
 import { byName, destinationCount, hotelCount, matches } from '../../shared/text.ts'
 import { AdminList } from './AdminList.tsx'
 import { useContent } from './content.ts'
-import { PhotoField, TextField } from './fields.tsx'
+import { PhotoField, PlaceFields, TextField } from './fields.tsx'
 import { ItemEditor } from './ItemEditor.tsx'
 
 const blank: Omit<Destination, 'slug'> = {
@@ -73,6 +73,12 @@ export function DestinationEditor() {
               {stateOptions}
             </TextField>
           </div>
+          <PlaceFields
+            lat={draft.lat}
+            lng={draft.lng}
+            errors={errors}
+            onChange={(place) => change(place as Partial<Destination>)}
+          />
           <TextField
             label="Descrição"
             hint="Uma frase curta sobre o lugar."
@@ -87,7 +93,7 @@ export function DestinationEditor() {
                 checked={draft.featured ?? false}
                 onChange={(event) => change({ featured: event.target.checked })}
               />
-              <span>Destacar na abertura da home. Cabem 6 destinos lá, e os destacados vêm primeiro.</span>
+              <span>Destacar na abertura da home. Os destacados vêm primeiro nas janelas.</span>
             </label>
           </div>
           <PhotoField

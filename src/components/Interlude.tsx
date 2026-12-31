@@ -3,6 +3,7 @@ import * as m from 'motion/react-m'
 import { useRef } from 'react'
 import { Link } from 'react-router'
 import { site } from '../data/site.ts'
+import { Icon } from './Icon.tsx'
 import { Picture } from './Picture.tsx'
 
 /** A janela começa pequena e cresce com a rolagem até ocupar a tela. */
@@ -31,6 +32,7 @@ export function Interlude() {
           <h2>{site.texts.interludeTitle}</h2>
           <p>{site.texts.interludeText}</p>
           <Link className="button light" to="/hoteis">
+            <Icon name="bed" />
             Escolher um hotel
           </Link>
         </m.div>

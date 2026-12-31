@@ -26,6 +26,9 @@ export async function readContent(query: Query) {
   })
 }
 
+/** Lugar de uma cidade no mapa. */
+export type Place = { name: string; state: string; lat: number; lng: number }
+
 type Kind = {
   table: string
   check: (input: unknown) => Checked<object>
@@ -107,12 +110,14 @@ export async function saveSite(body: Body, query: Query) {
 const photoTypes = [
   { type: 'image/jpeg', start: '/9j/' },
   { type: 'image/webp', start: 'UklGR' },
+  // Só o Safari envia PNG, na textura, porque não grava WebP.
+  { type: 'image/png', start: 'iVBORw' },
 ]
 
 export async function savePhoto(body: Body, query: Query) {
   const content = typeof body.content === 'string' ? body.content : ''
   const format = photoTypes.find(({ start }) => content.startsWith(start))
-  if (!format) return failure(400, 'A foto precisa ser JPG ou WebP.')
+  if (!format) return failure(400, 'A foto precisa ser JPG, PNG ou WebP.')
   if (base64Size(content) > MAX_PHOTO_BYTES) return failure(400, 'A foto ficou grande demais.')
 
   // Aproveita para apagar as fotos enviadas há mais de um dia que nenhum item usa.
@@ -144,22 +149,40 @@ export async function readPhoto(id: string, query: Query) {
   })
 }
 
+/** Títulos que mudaram de sentido quando a home ganhou o mapa. Só trocam na primeira vez, e se ninguém os editou. */
+const oldTitles = { homeDestinationsTitle: 'Todos os destinos', homeHotelsTitle: 'Todos os hotéis' }
+
 /** Grava o conteúdo inicial se o banco estiver vazio. Se não, só completa os campos que o site ganhou depois. */
-export async function seedContent(content: Content, query: Query) {
+export async function seedContent(content: Content, query: Query, places: Place[] = []) {
+  for (const [key, old] of Object.entries(oldTitles)) {
+    await query(
+      `update settings set data = jsonb_set(data, array['texts', $1::text], $3::jsonb)
+       where not data ? 'texture' and data -> 'texts' ->> $1::text = $2::text`,
+      [key, old, JSON.stringify(content.site.texts[key as keyof typeof oldTitles])],
+    )
+  }
   const { rows } = await query(
     `update settings set data = $1::jsonb || data
        || jsonb_build_object('theme', ($1::jsonb -> 'theme') || coalesce(data -> 'theme', '{}'))
      returning id`,
     [JSON.stringify(content.site)],
   )
-  if (rows.length > 0) return
-  for (const table of ['destinations', 'hotels'] as const) {
-    await query(
-      `insert into ${table} (slug, data)
-       select value ->> 'slug', value - 'slug' from jsonb_array_elements($1::jsonb) with ordinality
-       order by ordinality on conflict do nothing`,
-      [JSON.stringify(content[table])],
-    )
+  if (rows.length === 0) {
+    for (const table of ['destinations', 'hotels'] as const) {
+      await query(
+        `insert into ${table} (slug, data)
+         select value ->> 'slug', value - 'slug' from jsonb_array_elements($1::jsonb) with ordinality
+         order by ordinality on conflict do nothing`,
+        [JSON.stringify(content[table])],
+      )
+    }
+    await query('insert into settings (data) values ($1::jsonb)', [JSON.stringify(content.site)])
   }
-  await query('insert into settings (data) values ($1::jsonb)', [JSON.stringify(content.site)])
+  // As cidades conhecidas que ainda não têm lugar no mapa ganham o delas.
+  await query(
+    `update destinations set data = data || (place - 'name' - 'state')
+     from jsonb_array_elements($1::jsonb) as place
+     where data ->> 'name' = place ->> 'name' and data ->> 'state' = place ->> 'state' and not data ? 'lat'`,
+    [JSON.stringify(places)],
+  )
 }

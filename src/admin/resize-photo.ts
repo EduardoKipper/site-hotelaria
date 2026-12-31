@@ -6,8 +6,18 @@ const attempts = [
   { side: 1200, quality: 0.55 },
 ]
 
-const toBlob = (canvas: HTMLCanvasElement, type: string, quality: number) =>
+export const toBlob = (canvas: HTMLCanvasElement, type: string, quality: number) =>
   new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality))
+
+export async function toBase64(blob: Blob) {
+  const url = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+  return url.split(',')[1]
+}
 
 /** Reduz a foto no navegador, para caber no banco e abrir rápido. Devolve o conteúdo em base64. */
 export async function resizePhoto(file: File): Promise<string> {
@@ -27,13 +37,7 @@ export async function resizePhoto(file: File): Promise<string> {
     let blob = await toBlob(canvas, 'image/webp', quality)
     if (blob?.type !== 'image/webp') blob = await toBlob(canvas, 'image/jpeg', quality)
     if (blob && blob.size <= MAX_PHOTO_BYTES) {
-      const url = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(String(reader.result))
-        reader.onerror = () => reject(reader.error)
-        reader.readAsDataURL(blob)
-      })
-      return url.split(',')[1]
+      return toBase64(blob)
     }
   }
   throw new Error('A foto ficou grande demais. Tente outra.')

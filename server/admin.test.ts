@@ -196,6 +196,43 @@ test('preparar o banco de novo só completa o que falta', async () => {
   assert.equal(hotels.length, 9)
 })
 
+test('completa o mapa e a textura de um site antigo, sem mexer no que já existe', async () => {
+  await query(`update settings set data = (data - 'texture' - 'spots') || jsonb_build_object('texts',
+    (data -> 'texts') || '{"homeHotelsTitle": "Todos os hotéis", "homeDestinationsTitle": "Meu título"}')`, [])
+  await query(`update destinations set data = data - 'lat' - 'lng'`, [])
+  const old = await content()
+  await prepareDatabase(exampleContent, query)
+  const now = await content()
+  assert.equal(now.site.texture.kind, 'linho')
+  assert.ok(now.site.spots.length > 90)
+  assert.equal(now.site.texts.homeHotelsTitle, exampleContent.site.texts.homeHotelsTitle)
+  assert.equal(now.site.texts.homeDestinationsTitle, 'Meu título')
+  assert.ok(now.destinations.some((item) => item.lat !== undefined))
+  assert.deepEqual(now.destinations.map(({ lat: _lat, lng: _lng, ...item }) => item), old.destinations)
+  assert.deepEqual(now.hotels, old.hotels)
+
+  // Depois disso, um título escolhido no admin fica como está, mesmo igual ao antigo.
+  const texts = { ...now.site.texts, homeHotelsTitle: 'Todos os hotéis' }
+  assert.equal((await call('PUT', 'admin/site', { texts })).status, 200)
+  await prepareDatabase(exampleContent, query)
+  assert.equal((await content()).site.texts.homeHotelsTitle, 'Todos os hotéis')
+})
+
+test('confere os pontos turísticos e a textura', async () => {
+  const spot = { name: 'Mirante', place: 'Gramado', state: 'RS', lat: '-29,37', lng: '-50.87' }
+  assert.equal((await call('PUT', 'admin/site', { spots: [spot] })).status, 200)
+  assert.deepEqual((await content()).site.spots, [{ ...spot, lat: -29.37, lng: -50.87 }])
+  const wrong = await call('PUT', 'admin/site', { spots: [spot, { ...spot, state: 'XX', lat: '', lng: '' }] })
+  const { errors } = await wrong.json()
+  assert.ok(errors['spots.1.state'] && errors['spots.1.lat'])
+  assert.ok((await (await call('PUT', 'admin/site', { spots: Array(13).fill(spot) })).json()).errors.spots)
+
+  const missing = await call('PUT', 'admin/site', { texture: { kind: 'imagem', image: 'https://example.com/a.png' } })
+  assert.ok((await missing.json()).errors['texture.image'])
+  assert.equal((await call('PUT', 'admin/site', { texture: { kind: 'lisa', strength: 900 } })).status, 200)
+  assert.equal((await content()).site.texture.strength, 100)
+})
+
 test('troca a senha e encerra as outras sessões', async () => {
   const old = session
   const password = 'nova-senha-de-teste'

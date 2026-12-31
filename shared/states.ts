@@ -6,4 +6,12 @@ export const stateNames: Record<string, string> = {
   SC: 'Santa Catarina', SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins',
 }
 
+export const regions: { name: string; states: string[] }[] = [
+  { name: 'Sul', states: ['RS', 'SC', 'PR'] },
+  { name: 'Sudeste', states: ['SP', 'RJ', 'MG', 'ES'] },
+  { name: 'Nordeste', states: ['BA', 'SE', 'AL', 'PE', 'PB', 'RN', 'CE', 'PI', 'MA'] },
+  { name: 'Centro-Oeste', states: ['GO', 'MT', 'MS', 'DF'] },
+  { name: 'Norte', states: ['PA', 'AM', 'TO', 'AC', 'RO', 'RR', 'AP'] },
+]
+
 export const stateName = (code: string) => stateNames[code] ?? code

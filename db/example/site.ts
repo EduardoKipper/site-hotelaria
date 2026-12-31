@@ -1,10 +1,13 @@
 import { unsplash } from './photo.ts'
-import { defaultTheme, type SiteContent } from '../../shared/content.ts'
+import { defaultTexture, defaultTheme, type SiteContent } from '../../shared/content.ts'
+import { spots } from './places.ts'
 
 // Marca e conteúdo fictícios, gravados no banco na primeira vez. Depois, tudo muda pelo admin.
 export const site: SiteContent = {
   brand: 'Veredas Hotéis',
   theme: defaultTheme,
+  texture: defaultTexture,
+  spots,
   social: [
     {
       name: 'Instagram',
@@ -32,8 +35,8 @@ export const site: SiteContent = {
   texts: {
     homeTitle: 'Escolha o caminho',
     homeIntro: 'Hotéis na serra, na praia e na cidade. Abra as janelas para conhecer cada destino.',
-    homeHotelsTitle: 'Todos os hotéis',
-    homeDestinationsTitle: 'Todos os destinos',
+    homeHotelsTitle: 'Para começar a escolher',
+    homeDestinationsTitle: 'Todos os destinos e hotéis',
     interludeTitle: 'Fale direto com o hotel',
     interludeText: 'Cada hotel tem o próprio WhatsApp e e-mail. Quem responde é a equipe que vai receber você.',
     socialTitle: 'Continue a viagem nas redes',

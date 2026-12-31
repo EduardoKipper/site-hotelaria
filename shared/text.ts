@@ -10,6 +10,8 @@ export const byName = (a: { name: string }, b: { name: string }) => a.name.local
 export const hotelCount = (total: number) => (total === 1 ? '1 hotel' : `${total} hotéis`)
 export const destinationCount = (total: number) => (total === 1 ? '1 destino' : `${total} destinos`)
 
+export const cityCount = (total: number) => (total === 1 ? '1 cidade' : `${total} cidades`)
+
 export const slugify = (text: string) =>
   plain(text)
     .replace(/[^a-z0-9]+/g, '-')

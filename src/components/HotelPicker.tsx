@@ -9,10 +9,22 @@ const place = (hotel: Hotel) => {
   return destination ? `${destination.name}, ${destination.state}` : ''
 }
 
-type Props = { hotel: Hotel | undefined; onChange: (hotel: Hotel | undefined) => void; error?: string }
+type Props = {
+  hotel: Hotel | undefined
+  onChange: (hotel: Hotel | undefined) => void
+  error?: string
+  label?: string
+  placeholder?: string
+}
 
 /** Campo que sugere hotéis enquanto a pessoa escreve o nome, a cidade ou o estado. */
-export function HotelPicker({ hotel, onChange, error }: Props) {
+export function HotelPicker({
+  hotel,
+  onChange,
+  error,
+  label = 'Hotel ou cidade',
+  placeholder = 'Para onde você vai?',
+}: Props) {
   const id = useId()
   const [text, setText] = useState(hotel?.name ?? '')
   const [open, setOpen] = useState(false)
@@ -48,12 +60,12 @@ export function HotelPicker({ hotel, onChange, error }: Props) {
 
   return (
     <div className="field picker">
-      <label htmlFor={id}>Hotel ou cidade</label>
+      <label htmlFor={id}>{label}</label>
       <input
         id={id}
         role="combobox"
         autoComplete="off"
-        placeholder="Para onde você vai?"
+        placeholder={placeholder}
         value={text}
         aria-expanded={open}
         aria-controls={`${id}-list`}

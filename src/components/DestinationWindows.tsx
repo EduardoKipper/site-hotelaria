@@ -1,51 +1,57 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { destinations } from '../data/catalog.ts'
-import { Picture } from './Picture.tsx'
+import { destinations, hotelsIn } from '../data/catalog.ts'
+import { hotelCount } from '../../shared/text.ts'
+import { Icon, RoundButton } from './Icon.tsx'
+import { Windows } from './Windows.tsx'
 
-/** Mais que isso, as janelas ficam estreitas demais. Os outros destinos ficam no índice da home e em /destinos. */
-export const MAX_WINDOWS = 6
+/** Mais que isso, as janelas ficam estreitas demais. As setas mostram os outros destinos. */
+const PER_PAGE = 6
 
 // Primeiro os marcados como destaque no admin, depois os outros.
-const featured = [...destinations]
-  .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false))
-  .slice(0, MAX_WINDOWS)
+const ordered = [...destinations].sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false))
+const pages = Math.ceil(ordered.length / PER_PAGE)
 
-/** Uma janela por destino. A escolhida se abre e mostra o caminho para os hotéis. */
-export function DestinationWindows() {
-  const [active, setActive] = useState(featured[0]?.slug)
+/** Uma janela por destino. O botão da janela aberta leva à cidade no mapa. */
+export function DestinationWindows({ onChoose }: { onChoose: (slug: string) => void }) {
+  const [page, setPage] = useState(0)
+  const first = page * PER_PAGE
+  const visible = ordered.slice(first, first + PER_PAGE)
+  const turn = (step: number) => setPage((page + step + pages) % pages)
 
   return (
-    <ul className="windows">
-      {featured.map((destination, index) => {
-        const open = destination.slug === active
-        return (
-          <li
-            key={destination.slug}
-            className={open ? 'window open' : 'window'}
-            style={{ '--i': index } as CSSProperties}
-            onPointerEnter={(event) => {
-              if (event.pointerType === 'mouse') setActive(destination.slug)
-            }}
-          >
-            <Picture
-              photo={destination.photo}
-              sizes="(max-width: 48rem) 100vw, 50vw"
-              priority={index === 0}
-              decorative
-            />
-            <button type="button" aria-expanded={open} onClick={() => setActive(destination.slug)}>
-              <span>{destination.name}</span>
-            </button>
-            <div className="window-content" inert={!open}>
+    <>
+      <Windows
+        key={page}
+        items={visible.map((destination) => ({
+          key: destination.slug,
+          photo: destination.photo,
+          name: destination.name,
+          content: (
+            <>
               <p>{destination.description}</p>
-              <Link className="button light" to={`/hoteis?destino=${destination.slug}`}>
-                Ver hotéis em {destination.name}
-              </Link>
-            </div>
-          </li>
-        )
-      })}
-    </ul>
+              <button type="button" className="button light" onClick={() => onChoose(destination.slug)}>
+                <Icon name="bed" />
+                Ver {hotelCount(hotelsIn(destination.slug).length)}
+              </button>
+            </>
+          ),
+        }))}
+      />
+      <div className="hero-turn">
+        {pages > 1 && (
+          <div className="arrows">
+            <RoundButton icon="previous" label="Destinos anteriores" onClick={() => turn(-1)} />
+            <RoundButton icon="next" label="Próximos destinos" onClick={() => turn(1)} />
+            <span role="status">
+              {first + 1} a {first + visible.length} de {ordered.length} destinos
+            </span>
+          </div>
+        )}
+        <Link className="text-link" to="/destinos">
+          Ver todos os destinos
+        </Link>
+      </div>
+    </>
   )
 }

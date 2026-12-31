@@ -8,7 +8,7 @@ import { PhotoField, TextField } from './fields.tsx'
 
 type TextKey = keyof SiteContent['texts']
 type PhotoKey = 'interludePhoto' | 'eventsPhoto' | 'careersPhoto' | 'partnersPhoto'
-type Draft = Omit<SiteContent, 'theme'>
+type Draft = Omit<SiteContent, 'theme' | 'texture' | 'spots'>
 
 const groups: { title: string; texts: [TextKey, string][]; photo?: [PhotoKey, string] }[] = [
   {
@@ -19,10 +19,10 @@ const groups: { title: string; texts: [TextKey, string][]; photo?: [PhotoKey, st
     ],
   },
   {
-    title: 'Listas da home',
+    title: 'Destinos e hotéis na home',
     texts: [
-      ['homeDestinationsTitle', 'Título do índice de destinos'],
-      ['homeHotelsTitle', 'Título da lista de hotéis'],
+      ['homeDestinationsTitle', 'Título do mapa'],
+      ['homeHotelsTitle', 'Título das regiões'],
     ],
   },
   {
@@ -42,17 +42,17 @@ const groups: { title: string; texts: [TextKey, string][]; photo?: [PhotoKey, st
   },
   {
     title: 'Eventos',
-    texts: [['eventsIntro', 'Texto de abertura']],
+    texts: [['eventsIntro', 'Texto da página e do atalho na home']],
     photo: ['eventsPhoto', 'Foto'],
   },
   {
     title: 'Trabalhe conosco',
-    texts: [['careersIntro', 'Texto de abertura']],
+    texts: [['careersIntro', 'Texto da página e do atalho na home']],
     photo: ['careersPhoto', 'Foto'],
   },
   {
     title: 'Seja nosso parceiro',
-    texts: [['partnersIntro', 'Texto de abertura']],
+    texts: [['partnersIntro', 'Texto da página e do atalho na home']],
     photo: ['partnersPhoto', 'Foto'],
   },
   { title: 'Rodapé', texts: [['footerNote', 'Texto']] },
@@ -62,7 +62,7 @@ const blankLink: SocialLink = { name: '', handle: '', url: 'https://', photo: { 
 
 export function Texts() {
   const { content, reload } = useContent()
-  const { theme: _, ...initial } = content.site
+  const { theme: _theme, texture: _texture, spots: _spots, ...initial } = content.site
 
   return (
     <AdminPage title="Textos e redes">

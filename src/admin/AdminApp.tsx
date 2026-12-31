@@ -9,15 +9,19 @@ import { DestinationEditor, Destinations } from './Destinations.tsx'
 import { HotelEditor, Hotels } from './Hotels.tsx'
 import { Password } from './Password.tsx'
 import { SignIn, type User } from './SignIn.tsx'
+import { Spots } from './Spots.tsx'
 import { Submissions } from './Submissions.tsx'
 import { Texts } from './Texts.tsx'
+import { TexturePage } from './TexturePage.tsx'
 import './admin.css'
 
 const links = [
   { to: '/hoteis', label: 'Hotéis' },
   { to: '/destinos', label: 'Destinos' },
+  { to: '/pontos-turisticos', label: 'Pontos turísticos' },
   { to: '/textos', label: 'Textos e redes' },
   { to: '/cores', label: 'Cores' },
+  { to: '/textura', label: 'Textura' },
   { to: '/eventos', label: 'Pedidos de evento' },
   { to: '/curriculos', label: 'Currículos' },
   { to: '/parceiros', label: 'Parceiros' },
@@ -49,6 +53,8 @@ const router = createBrowserRouter(
         },
         { path: 'textos', element: <Texts /> },
         { path: 'cores', element: <Colors /> },
+        { path: 'textura', element: <TexturePage /> },
+        { path: 'pontos-turisticos', element: <Spots /> },
         {
           path: 'curriculos',
           element: (

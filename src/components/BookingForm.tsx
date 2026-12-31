@@ -3,10 +3,18 @@ import { bookingLink, dateAfter, MAX_ADULTS, MAX_CHILDREN, nextDay } from '../..
 import type { Hotel } from '../../shared/content.ts'
 import type { Errors } from '../../shared/forms.ts'
 import { HotelPicker } from './HotelPicker.tsx'
+import { Icon } from './Icon.tsx'
 
-type Props = { initialHotel?: Hotel; className: string; onDone?: () => void }
+type Props = {
+  initialHotel?: Hotel
+  /** Na página do hotel, não há o que escolher. */
+  onlyThisHotel?: boolean
+  className: string
+  title?: string
+  onDone?: () => void
+}
 
-export function BookingForm({ initialHotel, className, onDone }: Props) {
+export function BookingForm({ initialHotel, onlyThisHotel = false, className, title, onDone }: Props) {
   const [hotel, setHotel] = useState(initialHotel)
   const [checkin, setCheckin] = useState(() => dateAfter(0))
   const [checkout, setCheckout] = useState(() => dateAfter(1))
@@ -33,14 +41,17 @@ export function BookingForm({ initialHotel, className, onDone }: Props) {
 
   return (
     <form ref={form} className={className} onSubmit={submit} noValidate>
-      <HotelPicker
-        hotel={hotel}
-        onChange={(next) => {
-          setHotel(next)
-          setErrors({})
-        }}
-        error={errors.hotel}
-      />
+      {title && <h2>{title}</h2>}
+      {!onlyThisHotel && (
+        <HotelPicker
+          hotel={hotel}
+          onChange={(next) => {
+            setHotel(next)
+            setErrors({})
+          }}
+          error={errors.hotel}
+        />
+      )}
       <Labeled label="Chegada" error={errors.checkin}>
         {(field) => (
           <input
@@ -74,6 +85,7 @@ export function BookingForm({ initialHotel, className, onDone }: Props) {
         {(field) => <Amount field={field} from={0} to={MAX_CHILDREN} value={children} onChange={setChildren} />}
       </Labeled>
       <button className="button gold" type="submit">
+        <Icon name="calendar" />
         Reservar
       </button>
       <p className="booking-note">

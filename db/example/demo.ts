@@ -1,5 +1,6 @@
 import { destinations } from './destinations.ts'
 import { hotels } from './hotels.ts'
+import { spots } from './places.ts'
 import { slugify } from '../../shared/text.ts'
 import type { Destination, Hotel } from '../../shared/content.ts'
 
@@ -22,7 +23,13 @@ export function fillCatalog(destinationTotal: number, hotelTotal: number) {
   const names = beginnings.flatMap((beginning) => endings.map((ending) => `${beginning} ${ending}`))
   const extraDestinations = names.slice(0, destinationTotal - destinations.length).map((name, index): Destination => {
     const model = destinations[index % destinations.length]
-    return { ...model, slug: slugify(name), name, state: states[(index * 7) % states.length] }
+    const state = states[(index * 7) % states.length]
+    const known = spots.filter((spot) => spot.state === state)
+    const near = known[index % known.length]
+    // Espalha as cidades em volta dos pontos conhecidos. O mapa puxa para dentro quem sair do estado.
+    const lat = near.lat + ((index * 37) % 21) / 10 - 1
+    const lng = near.lng + ((index * 53) % 21) / 10 - 1
+    return { ...model, slug: slugify(name), name, state, lat, lng }
   })
   const extraHotels = Array.from({ length: hotelTotal - hotels.length }, (_, index): Hotel => {
     const destination = extraDestinations[index % extraDestinations.length]

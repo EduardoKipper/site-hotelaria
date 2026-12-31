@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { cityPlaces } from '../db/example/places.ts'
 import type { Content } from '../shared/content.ts'
 import { seedContent } from './content.ts'
 import type { Query } from './http.ts'
@@ -10,5 +11,5 @@ export async function prepareDatabase(content: Content, query: Query) {
   for (const statement of schema.split(/;\s*$/m)) {
     if (statement.trim()) await query(statement, [])
   }
-  await seedContent(content, query)
+  await seedContent(content, query, cityPlaces)
 }

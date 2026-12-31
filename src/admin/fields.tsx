@@ -1,5 +1,6 @@
-import { useId, useState, type HTMLInputTypeAttribute, type ReactNode } from 'react'
+import { useId, useState, type ClipboardEvent, type HTMLInputTypeAttribute, type ReactNode } from 'react'
 import type { Photo } from '../../shared/content.ts'
+import type { Errors } from '../../shared/forms.ts'
 import { Picture } from '../components/Picture.tsx'
 import { api } from './api.ts'
 import { resizePhoto } from './resize-photo.ts'
@@ -46,6 +47,38 @@ export function TextField({ label, value, onChange, error, hint, rows, type = 't
           {error}
         </p>
       )}
+    </div>
+  )
+}
+
+type PlaceChange = { lat?: number | string; lng?: number | string }
+type PlaceProps = PlaceChange & {
+  errors: Errors
+  /** Começo do nome dos campos nos erros, como "spots.2.". */
+  prefix?: string
+  onChange: (change: PlaceChange) => void
+}
+
+const twoNumbers = /^\s*\(?(-?\d+[.,]\d+)\s*[,; ]\s*(-?\d+[.,]\d+)\)?\s*$/
+
+/** Latitude e longitude. Colar os dois números de uma vez, como o Google Maps copia, preenche os dois campos. */
+export function PlaceFields({ lat, lng, errors, prefix = '', onChange }: PlaceProps) {
+  // Troca o que já estava nos campos, mesmo sem selecionar o texto antes de colar.
+  function paste(event: ClipboardEvent) {
+    const both = event.clipboardData.getData('text').match(twoNumbers)
+    if (!both) return
+    event.preventDefault()
+    onChange({ lat: both[1], lng: both[2] })
+  }
+  return (
+    <div className="place-fields">
+      <p className="field-hint">
+        Lugar no mapa. No Google Maps, clique com o botão direito no lugar, clique nos números que aparecem e cole aqui.
+      </p>
+      <div className="field-pair" onPaste={paste}>
+        <TextField label="Latitude" value={String(lat ?? '')} error={errors[`${prefix}lat`]} onChange={(value) => onChange({ lat: value })} />
+        <TextField label="Longitude" value={String(lng ?? '')} error={errors[`${prefix}lng`]} onChange={(value) => onChange({ lng: value })} />
+      </div>
     </div>
   )
 }

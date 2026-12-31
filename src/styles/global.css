@@ -22,7 +22,8 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: var(--background);
+  overflow-x: clip;
+  background-color: var(--background);
   color: var(--text);
 }
 
@@ -122,8 +123,12 @@ ul {
 }
 
 .site .button {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.7rem 1.6rem;
   border-radius: 10rem;
   background: var(--primary);
   color: var(--on-primary);
@@ -144,6 +149,44 @@ ul {
 }
 
 .site .button.gold {
+  background: var(--accent);
+  color: var(--dark);
+}
+
+.site .button.line {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.arrows {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.round-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.round-button:hover {
+  border-color: var(--accent);
   background: var(--accent);
   color: var(--dark);
 }
@@ -181,7 +224,7 @@ ul {
   gap: 0.5rem 2rem;
   min-height: 4.5rem;
   padding: 0.75rem var(--gutter);
-  background: var(--dark);
+  background-color: var(--dark);
   color: var(--on-primary);
 }
 
@@ -227,36 +270,12 @@ ul {
   cursor: pointer;
 }
 
-/* Abertura da home */
-
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  min-height: calc(100svh - 4.5rem);
-  padding: clamp(1rem, 3vw, 2.5rem) var(--gutter) var(--gutter);
-  background: var(--dark);
-  color: var(--on-primary);
-}
-
-.hero-text {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem 3rem;
-}
-
-.hero-text p {
-  max-width: 34ch;
-  font-size: 1.125rem;
-}
+/* Janelas */
 
 .windows {
-  flex: 1;
   display: flex;
   gap: clamp(0.5rem, 1vw, 1rem);
-  min-height: 24rem;
+  height: clamp(26rem, 62vh, 40rem);
 }
 
 .window {
@@ -288,10 +307,11 @@ ul {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, color-mix(in srgb, var(--shade) 88%, transparent), transparent 65%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--shade) 88%, transparent), transparent 62%);
+  pointer-events: none;
 }
 
-.window button {
+.window > button {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -305,11 +325,11 @@ ul {
   cursor: pointer;
 }
 
-.site .window button:focus-visible {
+.site .window > button:focus-visible {
   outline-offset: -6px;
 }
 
-.window button span {
+.window > button span {
   position: absolute;
   left: 50%;
   bottom: 4.5rem;
@@ -318,28 +338,32 @@ ul {
   white-space: nowrap;
 }
 
-.window.open button span {
-  bottom: 9.75rem;
-  writing-mode: horizontal-tb;
-  transform: translateX(-50%);
-  font-size: clamp(2rem, 3.5vw, 3.25rem);
+.window.open > button span {
+  opacity: 0;
 }
 
 .window-content {
   position: absolute;
   left: 50%;
-  bottom: 2.5rem;
+  bottom: 2.75rem;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  width: 24rem;
+  gap: 0.85rem;
+  width: 27rem;
   max-width: 80%;
   text-align: center;
   opacity: 0;
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+.window-content strong {
+  font-family: Marcellus, serif;
+  font-size: clamp(2.2rem, 4vw, 3.75rem);
+  font-weight: 400;
+  line-height: 1.05;
 }
 
 .window-content p {
@@ -348,8 +372,11 @@ ul {
 
 .window.open .window-content {
   opacity: 1;
+  transition: opacity 0.4s 0.3s;
+}
+
+.window.open .window-content .button {
   pointer-events: auto;
-  transition: opacity 0.4s 0.35s;
 }
 
 /* Destinos e hotéis */
@@ -430,11 +457,6 @@ ul {
   font-weight: 600;
 }
 
-.hero-text .text-link {
-  display: inline-block;
-  margin-top: 0.5rem;
-}
-
 .hotel-grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -450,7 +472,7 @@ ul {
   grid-column: span 7;
 }
 
-.site .hotel-grid .hotel-card:last-child:nth-child(odd) {
+.site .hotel-grid:not(.compact) .hotel-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
@@ -497,59 +519,6 @@ ul {
   margin-top: 0.25rem;
 }
 
-.before-section {
-  padding-bottom: 0;
-}
-
-.destination-index {
-  columns: 3 18rem;
-  column-gap: clamp(1.5rem, 4vw, 4rem);
-}
-
-.destination-index details {
-  break-inside: avoid;
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-}
-
-.destination-index summary {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.85rem;
-  font-family: Marcellus, serif;
-  font-size: 1.35rem;
-  line-height: 1.2;
-  list-style: none;
-  cursor: pointer;
-}
-
-.destination-index summary::-webkit-details-marker {
-  display: none;
-}
-
-.index-count {
-  flex: none;
-  font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  font-size: 0.95rem;
-  text-decoration: underline 2px var(--accent);
-  text-underline-offset: 0.3em;
-}
-
-.destination-index ul {
-  padding-bottom: 1rem;
-}
-
-.destination-index li a {
-  display: block;
-  padding-block: 0.4rem;
-  text-decoration-color: transparent;
-}
-
-.destination-index li a:hover {
-  text-decoration-color: var(--accent);
-}
-
 /* Janela que cresce */
 
 .interlude {
@@ -590,87 +559,11 @@ ul {
   font-size: 1.125rem;
 }
 
-/* Redes sociais */
-
-.social {
-  display: grid;
-  grid-template-columns: 1fr 1.6fr;
-  align-items: center;
-  gap: 2rem clamp(2rem, 6vw, 6rem);
-  padding-block: clamp(8rem, 14vw, 13rem);
-  overflow: clip;
-}
-
-.social-text p {
-  margin-top: 1rem;
-  font-size: 1.125rem;
-}
-
-.social-windows {
-  display: flex;
-}
-
-.social-windows li {
-  flex: 1;
-  min-width: 0;
-}
-
-.social-windows li + li {
-  margin-left: -2.5rem;
-}
-
-.social-windows li:nth-child(2) {
-  z-index: 1;
-}
-
-.social-windows a {
-  position: relative;
-  display: block;
-  aspect-ratio: 1 / 2.05;
-  overflow: hidden;
-  border-radius: 20rem;
-  color: var(--on-primary);
-  text-decoration: none;
-}
-
-.social-windows .picture {
-  transition: scale 1.2s var(--ease);
-}
-
-.social-windows a:hover .picture {
-  scale: 1.05;
-}
-
-.social-windows a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, color-mix(in srgb, var(--shade) 92%, transparent) 15%, transparent 70%);
-}
-
-.social-label {
-  position: absolute;
-  inset: auto 0 3.5rem;
-  z-index: 1;
-  padding-inline: 1.75rem;
-  font-size: 0.95rem;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.social-label strong {
-  display: block;
-  margin-bottom: 0.35rem;
-  font-family: Marcellus, serif;
-  font-size: clamp(1.35rem, 2vw, 1.9rem);
-  font-weight: 400;
-}
-
 /* Páginas internas */
 
 .page-header {
   padding-block: clamp(3rem, 8vw, 7rem);
-  background: var(--dark);
+  background-color: var(--dark);
   color: var(--on-primary);
 }
 
@@ -679,37 +572,45 @@ ul {
   font-size: 1.25rem;
 }
 
-.hotel-hero {
-  position: relative;
-  display: flex;
-  align-items: end;
-  height: calc(100svh - 4.5rem);
-  min-height: 28rem;
-  overflow: hidden;
-  background: var(--dark);
+.hotel-top {
+  display: grid;
+  gap: clamp(1.5rem, 2.6vw, 2.25rem);
+  padding: clamp(1rem, 2vw, 1.75rem) var(--gutter) clamp(2rem, 4vw, 4rem);
+  background-color: var(--dark);
   color: var(--on-primary);
 }
 
-.hotel-hero-text {
-  position: relative;
-  padding-bottom: var(--gutter);
+.hotel-top > .text-link {
+  justify-self: start;
+  padding-block: 0.4rem;
 }
 
-.hotel-hero-text p {
-  margin-top: 0.5rem;
+.hotel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+}
+
+.hotel-heading h1 {
+  font-size: clamp(2.7rem, 6.4vw, 5.75rem);
+}
+
+.hotel-heading p {
+  margin-top: 0.6rem;
   font-size: 1.25rem;
 }
 
-.hotel-hero-actions {
+.hotel-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 1.5rem;
 }
 
 .hotel-body {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 3rem clamp(2rem, 7vw, 7rem);
   align-items: start;
 }
@@ -722,53 +623,65 @@ ul {
 }
 
 .hotel-body h2 {
-  margin-top: 3rem;
-  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  margin: 3.5rem 0 1rem;
+  font-size: 1.8rem;
 }
 
 .amenities {
-  max-width: 34rem;
-  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 1rem;
 }
 
 .amenities li {
-  padding-block: 0.85rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1.4rem;
+  border-radius: 1.5rem;
+  background: var(--surface);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
-.contact {
+.amenities .icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--primary);
+}
+
+.booking-side {
   position: sticky;
   top: 6rem;
-  padding: clamp(1.75rem, 3vw, 2.5rem);
-  border-radius: 0.75rem;
-  background: var(--primary);
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 1.5rem;
+  background-color: var(--primary);
   color: var(--on-primary);
+  scroll-margin-top: 6rem;
 }
 
-.contact h2 {
-  margin: 0 0 0.75rem;
+.site .booking-side h2 {
+  grid-column: 1 / -1;
+  margin: 0;
   font-size: 2rem;
 }
 
-.contact-actions {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
+.booking-side .text-link {
+  justify-self: center;
+  padding: 0.5rem;
 }
 
-.gallery {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: clamp(1rem, 2vw, 2rem);
+.site .booking-side .field-error {
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--surface);
 }
 
-.gallery .frame {
+.hotel-photo {
   height: clamp(20rem, 48vw, 42rem);
-  border-radius: 0.75rem;
-}
-
-.gallery .frame:nth-child(even) {
-  border-radius: 20rem;
 }
 
 section.section > h2 {
@@ -856,6 +769,21 @@ section.section > h2 {
   font: inherit;
 }
 
+/* A seta é desenhada aqui, para ficar longe da borda em qualquer navegador. */
+.site select {
+  appearance: none;
+  padding-right: 2.9rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-repeat: no-repeat;
+  background-position:
+    right 1.55rem center,
+    right 1.2rem center;
+  background-size: 0.36rem 0.36rem;
+  text-overflow: ellipsis;
+}
+
 .field textarea {
   resize: vertical;
 }
@@ -941,23 +869,19 @@ section.section > h2 {
   margin-left: 0;
 }
 
-.home-booking {
-  padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3.5rem, 6vw, 5.5rem);
-  background: var(--dark);
-  color: var(--on-primary);
-}
-
-.home-booking h2 {
-  margin-bottom: 1.5rem;
-}
-
 .booking.bar {
-  grid-template-columns: 2.2fr 1.1fr 1.1fr 0.7fr 0.7fr auto;
-  gap: 0.5rem 1rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: 0.75rem;
+  grid-template-columns: 2.2fr 1.1fr 1.1fr 0.75fr 0.75fr auto;
+  gap: 0.75rem 1rem;
+  padding: 1.75rem 2rem;
+  border-radius: 1.5rem;
   background: var(--surface);
   color: var(--text);
+  box-shadow: 0 1.5rem 3.5rem color-mix(in srgb, var(--dark) 22%, transparent);
+}
+
+.booking.bar h2 {
+  grid-column: 1 / -1;
+  font-size: 1.75rem;
 }
 
 .booking.bar > .picker,
@@ -984,7 +908,8 @@ section.section > h2 {
   background: var(--surface);
 }
 
-.bar .picker-list {
+.bar .picker-list,
+.map-top .picker-list {
   position: absolute;
   inset: 100% 0 auto;
   z-index: 5;
@@ -1067,46 +992,83 @@ html:has(.booking-dialog[open]) {
 /* Rodapé */
 
 .footer {
-  padding-block: 3rem;
-  background: var(--dark);
+  padding-block: clamp(3rem, 6vw, 5rem) 2.5rem;
+  background-color: var(--dark);
   color: var(--on-primary);
 }
 
 .footer .wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem 2rem;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2.5rem 2rem;
+}
+
+.footer .brand {
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  line-height: 1;
 }
 
 .footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  display: grid;
+  align-content: start;
+}
+
+.footer nav a {
+  padding: 0.45rem 0;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.4em;
+}
+
+.footer nav a:hover {
+  text-decoration-color: var(--accent);
 }
 
 .footer p {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   max-width: none;
   font-size: 0.95rem;
 }
 
-@media (max-width: 80rem) {
-  .social-windows li + li {
-    margin-left: 0.5rem;
-  }
+/* Textura: linho ou a imagem enviada no admin, e as linhas de relevo de um mapa. */
 
-  .social-label {
-    padding-inline: 1rem;
-  }
+.site {
+  --linen: url('../textures/linho.webp');
+}
+
+.textured,
+.textured :is(.header, .hero, .hotel-top, .page-header, .footer, .regions, .band.open, .booking-side) {
+  background-image: var(--texture);
+  background-size: var(--texture-size);
+}
+
+.textured .home-booking {
+  background-image: var(--texture), linear-gradient(var(--dark) 55%, var(--background) 55%);
+  background-size:
+    var(--texture-size),
+    auto;
+}
+
+:is(.hero, .hotel-top, .page-header, .footer, .map-section, .social, .hotel-body) {
+  position: relative;
+  isolation: isolate;
+}
+
+.relief :is(.hero, .hotel-top, .page-header, .footer, .map-section, .social, .hotel-body)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('../textures/relevo-claro.webp') 50% 0 / 900px;
+  mask-image: linear-gradient(transparent, #000 14rem, #000 calc(100% - 10rem), transparent);
+  pointer-events: none;
+}
+
+.relief :is(.map-section, .social, .hotel-body)::before {
+  inset-inline: calc(50% - 50vw);
+  background-image: url('../textures/relevo-escuro.webp');
 }
 
 @media (max-width: 72rem) {
-  .home-booking {
-    display: none;
-  }
-
   /* No celular, o botão fica sempre ao alcance do polegar. */
   .site .header .reserve {
     position: fixed;
@@ -1115,21 +1077,16 @@ html:has(.booking-dialog[open]) {
     box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--dark) 45%, transparent);
   }
 
-  /* Nos formulários, o botão fixo cobriria os campos e o de enviar. */
-  .site:has(.form-page) .header .reserve {
+  /* Nos formulários e na home, que já tem a reserva, o botão fixo cobriria os campos. */
+  .site:has(.form-page, .home-booking) .header .reserve {
     display: none;
   }
 
-  .site .hotel-hero-actions .button.gold {
+  .site .hotel-actions .button.gold {
     display: none;
   }
 
-  .hotel-hero-text,
-  .interlude-text {
-    padding-bottom: 6.5rem;
-  }
-
-  .footer {
+  .site:not(:has(.form-page, .home-booking)) .footer {
     padding-bottom: 7rem;
   }
 
@@ -1151,6 +1108,28 @@ html:has(.booking-dialog[open]) {
 }
 
 @media (max-width: 60rem) {
+  .hotel-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .booking-side {
+    position: static;
+  }
+
+  .booking.bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1.5rem;
+  }
+
+  .booking.bar > .picker,
+  .booking.bar > .button {
+    grid-column: 1 / -1;
+  }
+
+  .booking.bar > .button {
+    margin-top: 0.5rem;
+  }
+
   .form-page {
     grid-template-columns: 1fr;
   }
@@ -1163,29 +1142,47 @@ html:has(.booking-dialog[open]) {
 @media (max-width: 48rem) {
   .windows {
     flex-direction: column;
-    min-height: 36rem;
-  }
-
-  .window button span,
-  .window.open button span {
-    writing-mode: horizontal-tb;
-    transform: translateX(-50%);
-  }
-
-  .window button span {
-    bottom: calc(50% - 0.8em);
+    height: 39rem;
   }
 
   .window.open {
     border-radius: 4rem;
   }
 
-  .window.open button span {
-    bottom: 9.25rem;
+  .window:not(.open)::after {
+    background: color-mix(in srgb, var(--shade) 52%, transparent);
+  }
+
+  .window > button span {
+    bottom: 50%;
+    writing-mode: horizontal-tb;
+    transform: translate(-50%, 50%);
   }
 
   .window-content {
     bottom: 1.75rem;
+    gap: 0.6rem;
+  }
+
+  .amenities {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .amenities li {
+    flex-direction: row;
+    gap: 1rem;
+    align-items: center;
+    justify-content: start;
+    padding: 1rem 1.25rem;
+  }
+
+  .footer .wrap {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer .brand {
+    grid-column: 1 / -1;
   }
 
   .hotel-grid {
@@ -1215,33 +1212,6 @@ html:has(.booking-dialog[open]) {
 
   .destination-grid h2 {
     font-size: 1.3rem;
-  }
-
-  .social,
-  .hotel-body {
-    grid-template-columns: 1fr;
-  }
-
-  .social-windows {
-    margin-top: 4rem;
-  }
-
-  .social-label {
-    bottom: 2rem;
-    padding-inline: 0.6rem;
-    font-size: 0.8rem;
-  }
-
-  .social-label strong {
-    font-size: 1.15rem;
-  }
-
-  .gallery {
-    grid-template-columns: 1fr;
-  }
-
-  .contact {
-    position: static;
   }
 }
 
