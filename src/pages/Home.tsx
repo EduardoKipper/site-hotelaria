@@ -1,8 +1,13 @@
-import { DestinationList } from '../components/DestinationList.tsx'
-import { DestinationWindows } from '../components/DestinationWindows.tsx'
+import { Link } from 'react-router'
+import { DestinationIndex } from '../components/DestinationIndex.tsx'
+import { DestinationWindows, MAX_WINDOWS } from '../components/DestinationWindows.tsx'
+import { HotelExplorer } from '../components/HotelExplorer.tsx'
 import { Interlude } from '../components/Interlude.tsx'
 import { SocialWindows } from '../components/SocialWindows.tsx'
+import { destinations } from '../data/catalog.ts'
 import { site } from '../data/site.ts'
+
+const hasMoreDestinations = destinations.length > MAX_WINDOWS
 
 export function Home() {
   return (
@@ -11,11 +16,27 @@ export function Home() {
       <div className="hero">
         <div className="hero-text">
           <h1>{site.texts.homeTitle}</h1>
-          <p>{site.texts.homeIntro}</p>
+          <div>
+            <p>{site.texts.homeIntro}</p>
+            {hasMoreDestinations && (
+              <Link className="text-link" to="/destinos">
+                Ver os {destinations.length} destinos
+              </Link>
+            )}
+          </div>
         </div>
         <DestinationWindows />
       </div>
-      <DestinationList />
+      {hasMoreDestinations && (
+        <section className="wrap section before-section">
+          <h2>{site.texts.homeDestinationsTitle}</h2>
+          <DestinationIndex />
+        </section>
+      )}
+      <section className="wrap section">
+        <h2>{site.texts.homeHotelsTitle}</h2>
+        <HotelExplorer />
+      </section>
       <Interlude />
       <SocialWindows />
     </>

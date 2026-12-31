@@ -17,9 +17,13 @@ export type SiteContent = {
   theme: Theme
   social: SocialLink[]
   interludePhoto: Photo
+  careersPhoto: Photo
+  partnersPhoto: Photo
   texts: {
     homeTitle: string
     homeIntro: string
+    homeHotelsTitle: string
+    homeDestinationsTitle: string
     interludeTitle: string
     interludeText: string
     socialTitle: string

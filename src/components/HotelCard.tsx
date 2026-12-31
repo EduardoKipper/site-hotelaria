@@ -1,6 +1,7 @@
 import { useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import { Link, useViewTransitionState } from 'react-router'
+import { findDestination } from '../data/catalog.ts'
 import type { Hotel } from '../data/types.ts'
 import { Picture } from './Picture.tsx'
 
@@ -13,6 +14,7 @@ const photoVariants = {
 }
 
 export function HotelCard({ hotel }: { hotel: Hotel }) {
+  const destination = findDestination(hotel.destination)
   const to = `/hoteis/${hotel.slug}`
   const isTransitioning = useViewTransitionState(to)
   const reduced = useReducedMotion()
@@ -40,6 +42,11 @@ export function HotelCard({ hotel }: { hotel: Hotel }) {
           </m.div>
         </div>
         <h3>{hotel.name}</h3>
+        {destination && (
+          <p className="hotel-card-place">
+            {destination.name}, {destination.state}
+          </p>
+        )}
         <p>{hotel.summary}</p>
       </Link>
     </m.li>

@@ -1,15 +1,20 @@
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { destinations } from '../data/destinations.ts'
+import { destinations } from '../data/catalog.ts'
 import { Picture } from './Picture.tsx'
 
-/** Uma janela por destino. A escolhida se abre e mostra o caminho para os hotéis. */
+/** Mais que isso, as janelas ficam estreitas demais. Os outros destinos ficam no índice da home e em /destinos. */
+export const MAX_WINDOWS = 6
+
+const featured = destinations.slice(0, MAX_WINDOWS)
+
+/** Uma janela por destino, na ordem do cadastro. A escolhida se abre e mostra o caminho para os hotéis. */
 export function DestinationWindows() {
-  const [active, setActive] = useState(destinations[0]?.slug)
+  const [active, setActive] = useState(featured[0]?.slug)
 
   return (
     <ul className="windows">
-      {destinations.map((destination, index) => {
+      {featured.map((destination, index) => {
         const open = destination.slug === active
         return (
           <li
@@ -31,7 +36,7 @@ export function DestinationWindows() {
             </button>
             <div className="window-content" inert={!open}>
               <p>{destination.description}</p>
-              <Link className="button light" to={{ hash: destination.slug }}>
+              <Link className="button light" to={`/hoteis?destino=${destination.slug}`}>
                 Ver hotéis em {destination.name}
               </Link>
             </div>

@@ -1,19 +1,21 @@
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { HotelGrid } from '../components/HotelGrid.tsx'
 import { ParallaxPhoto } from '../components/ParallaxPhoto.tsx'
 import { Picture } from '../components/Picture.tsx'
-import { destinations } from '../data/destinations.ts'
-import { hotels } from '../data/hotels.ts'
+import { findDestination, findHotel, hotelsIn } from '../data/catalog.ts'
 import { site } from '../data/site.ts'
+import { hotelCount } from '../data/text.ts'
 import { NotFound } from './NotFound.tsx'
+
+const MAX_NEIGHBORS = 4
 
 export function HotelDetails() {
   const { slug } = useParams()
-  const hotel = hotels.find((item) => item.slug === slug)
+  const hotel = findHotel(slug)
   if (!hotel) return <NotFound />
 
-  const destination = destinations.find((item) => item.slug === hotel.destination)
-  const neighbors = hotels.filter((item) => item.destination === hotel.destination && item !== hotel)
+  const destination = findDestination(hotel.destination)
+  const neighbors = hotelsIn(hotel.destination).filter((item) => item !== hotel)
   const message = encodeURIComponent(`Olá! Gostaria de saber mais sobre o ${hotel.name}.`)
   const whatsapp = `https://wa.me/${hotel.whatsapp}?text=${message}`
   const subject = encodeURIComponent(`Contato pelo site: ${hotel.name}`)
@@ -72,7 +74,14 @@ export function HotelDetails() {
       {destination && neighbors.length > 0 && (
         <section className="wrap section">
           <h2>Também em {destination.name}</h2>
-          <HotelGrid hotels={neighbors} />
+          <HotelGrid hotels={neighbors.slice(0, MAX_NEIGHBORS)} />
+          {neighbors.length > MAX_NEIGHBORS && (
+            <p className="explorer-more">
+              <Link className="button" to={`/hoteis?destino=${destination.slug}`}>
+                Ver os {hotelCount(neighbors.length + 1)} em {destination.name}
+              </Link>
+            </p>
+          )}
         </section>
       )}
     </article>

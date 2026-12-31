@@ -1,9 +1,10 @@
 import type { Hotel } from '../data/types.ts'
 import { HotelCard } from './HotelCard.tsx'
 
-export function HotelGrid({ hotels }: { hotels: Hotel[] }) {
+/** Em listas longas, os cartões ficam menores e iguais, mais fáceis de percorrer. */
+export function HotelGrid({ hotels, compact = false }: { hotels: Hotel[]; compact?: boolean }) {
   return (
-    <ul className="hotel-grid">
+    <ul className={compact ? 'hotel-grid compact' : 'hotel-grid'}>
       {hotels.map((hotel) => (
         <HotelCard key={hotel.slug} hotel={hotel} />
       ))}

@@ -339,38 +339,85 @@ ul {
 
 /* Destinos e hotéis */
 
-.destination {
-  padding-top: clamp(4rem, 8vw, 8rem);
-  scroll-margin-top: 2.5rem;
+.destination-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: clamp(2.5rem, 5vw, 4.5rem) clamp(1rem, 3vw, 2.5rem);
 }
 
-.destination:last-of-type {
-  padding-bottom: clamp(4rem, 8vw, 8rem);
+.destination-grid a {
+  display: block;
+  text-align: center;
+  text-decoration: none;
 }
 
-.destination-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.destination-header p {
-  margin-top: 0.75rem;
-  font-size: 1.125rem;
-}
-
-.destination-header.with-photo {
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: clamp(1.25rem, 4vw, 4rem);
-}
-
-.capsule {
-  flex: none;
-  width: clamp(7rem, 18vw, 15rem);
-  aspect-ratio: 1 / 2;
+.destination-photo {
+  position: relative;
+  aspect-ratio: 1 / 1.7;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
   border-radius: 20rem;
+}
+
+.destination-grid .picture {
+  transition: scale 1.2s var(--ease);
+}
+
+.destination-grid a:hover .picture {
+  scale: 1.05;
+}
+
+.destination-grid h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.6rem;
+}
+
+.site .destination-count {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+.explorer-bar {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  gap: 1rem 1.5rem;
+  align-items: end;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.explorer-bar p {
+  min-width: 5.5rem;
+  padding-block: 0.7rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.explorer-empty {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+}
+
+.explorer-more {
+  max-width: none;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  text-align: center;
+}
+
+.site button.button {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hotel-card-place {
+  font-weight: 600;
+}
+
+.hero-text .text-link {
+  display: inline-block;
+  margin-top: 0.5rem;
 }
 
 .hotel-grid {
@@ -388,18 +435,16 @@ ul {
   grid-column: span 7;
 }
 
-.destination:nth-of-type(even) .hotel-card:nth-child(4n + 1),
-.destination:nth-of-type(even) .hotel-card:nth-child(4n) {
-  grid-column: span 5;
-}
-
-.destination:nth-of-type(even) .hotel-card:nth-child(4n + 2),
-.destination:nth-of-type(even) .hotel-card:nth-child(4n + 3) {
-  grid-column: span 7;
-}
-
 .site .hotel-grid .hotel-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
+}
+
+.site .hotel-grid.compact .hotel-card {
+  grid-column: span 4;
+}
+
+.compact .hotel-card-photo {
+  height: clamp(14rem, 22vw, 20rem);
 }
 
 .hotel-card a {
@@ -435,6 +480,59 @@ ul {
 
 .hotel-card p {
   margin-top: 0.25rem;
+}
+
+.before-section {
+  padding-bottom: 0;
+}
+
+.destination-index {
+  columns: 3 18rem;
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.destination-index details {
+  break-inside: avoid;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.destination-index summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.85rem;
+  font-family: Marcellus, serif;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+}
+
+.destination-index summary::-webkit-details-marker {
+  display: none;
+}
+
+.index-count {
+  flex: none;
+  font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  font-size: 0.95rem;
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.3em;
+}
+
+.destination-index ul {
+  padding-bottom: 1rem;
+}
+
+.destination-index li a {
+  display: block;
+  padding-block: 0.4rem;
+  text-decoration-color: transparent;
+}
+
+.destination-index li a:hover {
+  text-decoration-color: var(--accent);
 }
 
 /* Janela que cresce */
@@ -690,6 +788,117 @@ section.section > h2 {
   margin-top: 1rem;
 }
 
+/* Formulários */
+
+.form-page {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.form-page > .frame {
+  aspect-ratio: 1 / 2;
+  max-height: 46rem;
+  width: 100%;
+  border-radius: 20rem;
+}
+
+.form-card {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.form-card h2:focus {
+  outline: none;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field > label {
+  font-weight: 600;
+}
+
+.field input:not([type='checkbox']),
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.4rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--text) 55%, transparent);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.site .field [aria-invalid] {
+  border-color: #a3231a;
+  outline-color: #a3231a;
+}
+
+.field-hint {
+  font-size: 0.95rem;
+}
+
+.field-error,
+.form-failure {
+  color: #a3231a;
+  font-weight: 600;
+}
+
+.field-error {
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.form-failure:empty {
+  display: none;
+}
+
+.site .field .consent {
+  display: flex;
+  gap: 0.75rem;
+  align-items: start;
+  font-weight: 400;
+}
+
+.consent input {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--primary);
+}
+
+.form-card .button {
+  justify-self: start;
+}
+
+.trap {
+  position: absolute;
+  left: -999rem;
+}
+
 /* Rodapé */
 
 .footer {
@@ -744,6 +953,14 @@ section.section > h2 {
   .header nav.open {
     display: flex;
   }
+
+  .form-page {
+    grid-template-columns: 1fr;
+  }
+
+  .form-page > .frame {
+    display: none;
+  }
 }
 
 @media (max-width: 48rem) {
@@ -780,6 +997,27 @@ section.section > h2 {
 
   .site .hotel-grid .hotel-card {
     grid-column: 1;
+  }
+
+  .site .hotel-grid.compact .hotel-card {
+    grid-column: 1;
+  }
+
+  .explorer-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .explorer-bar p {
+    padding: 0;
+    text-align: left;
+  }
+
+  .destination-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .destination-grid h2 {
+    font-size: 1.3rem;
   }
 
   .social,
