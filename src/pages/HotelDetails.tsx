@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router'
+import { Link, useOutletContext, useParams } from 'react-router'
+import type { LayoutContext } from '../components/Layout.tsx'
 import { HotelGrid } from '../components/HotelGrid.tsx'
 import { ParallaxPhoto } from '../components/ParallaxPhoto.tsx'
 import { Picture } from '../components/Picture.tsx'
@@ -11,6 +12,7 @@ const MAX_NEIGHBORS = 4
 
 export function HotelDetails() {
   const { slug } = useParams()
+  const { openBooking } = useOutletContext<LayoutContext>()
   const hotel = findHotel(slug)
   if (!hotel) return <NotFound />
 
@@ -35,9 +37,14 @@ export function HotelDetails() {
               {destination.name}, {destination.state}
             </p>
           )}
-          <a className="button gold" href={whatsapp} target="_blank" rel="noreferrer">
-            Falar no WhatsApp
-          </a>
+          <div className="hotel-hero-actions">
+            <button type="button" className="button gold" onClick={openBooking}>
+              Reservar
+            </button>
+            <a className="button light" href={whatsapp} target="_blank" rel="noreferrer">
+              Falar no WhatsApp
+            </a>
+          </div>
         </div>
       </div>
 

@@ -69,6 +69,8 @@ export function checkHotel(input: unknown): Checked<Omit<Hotel, 'slug'>> {
   if (!errors.email && !/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(email)) {
     errors.email = 'Confira o e-mail. Exemplo: reservas@hotel.com.br'
   }
+  const bookingUrl = text(source, 'bookingUrl', errors, 1000, 'bookingUrl', '')
+  if (bookingUrl && !isWebAddress(bookingUrl)) errors.bookingUrl = 'Use um endereço que comece com https://.'
   return {
     errors,
     value: {
@@ -81,6 +83,7 @@ export function checkHotel(input: unknown): Checked<Omit<Hotel, 'slug'>> {
       gallery: gallery.slice(0, MAX_GALLERY + 1).map((item, index) => photo(item, errors, `gallery.${index}`)),
       whatsapp,
       email,
+      bookingUrl,
     },
   }
 }

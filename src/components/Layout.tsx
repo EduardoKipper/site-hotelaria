@@ -1,7 +1,9 @@
 import { domAnimation, LazyMotion } from 'motion/react'
 import { useState, type CSSProperties } from 'react'
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration, useMatch } from 'react-router'
+import { findHotel } from '../data/catalog.ts'
 import { site } from '../data/site.ts'
+import { BookingDialog } from './BookingDialog.tsx'
 
 const links = [
   { to: '/hoteis', label: 'Hotéis' },
@@ -21,7 +23,13 @@ const themeVars = {
   '--accent': site.theme.accent,
 } as CSSProperties
 
+/** O que as páginas recebem do layout, com useOutletContext. */
+export type LayoutContext = { openBooking: () => void }
+
 export function Layout() {
+  const [booking, setBooking] = useState(false)
+  const hotel = findHotel(useMatch('/hoteis/:slug')?.params.slug)
+  const openBooking = () => setBooking(true)
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
 
@@ -56,9 +64,12 @@ export function Layout() {
               </NavLink>
             ))}
           </nav>
+          <button type="button" className="button gold reserve" onClick={openBooking}>
+            Reservar
+          </button>
         </header>
         <main id="conteudo" tabIndex={-1}>
-          <Outlet />
+          <Outlet context={{ openBooking } satisfies LayoutContext} />
         </main>
         <footer className="footer">
           <div className="wrap">
@@ -75,6 +86,7 @@ export function Layout() {
             <p>{site.texts.footerNote}</p>
           </div>
         </footer>
+        {booking && <BookingDialog hotel={hotel} onClose={() => setBooking(false)} />}
         <ScrollRestoration
           getKey={(location) => (location.key === 'default' ? location.pathname + location.hash : location.key)}
         />

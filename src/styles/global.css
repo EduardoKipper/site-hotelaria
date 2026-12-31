@@ -191,6 +191,14 @@ ul {
   text-decoration: none;
 }
 
+.header .brand {
+  margin-right: auto;
+}
+
+.site .header .reserve {
+  padding-block: 0.6rem;
+}
+
 .header nav {
   display: flex;
   gap: 0.25rem 1.75rem;
@@ -692,7 +700,10 @@ ul {
   font-size: 1.25rem;
 }
 
-.hotel-hero-text .button {
+.hotel-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1.5rem;
 }
 
@@ -906,6 +917,152 @@ section.section > h2 {
   left: -999rem;
 }
 
+/* Reserva */
+
+.booking {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem 1rem;
+  align-items: start;
+}
+
+.booking > .picker,
+.booking > .button,
+.booking-note {
+  grid-column: 1 / -1;
+}
+
+.booking-note {
+  max-width: none;
+  font-size: 0.95rem;
+}
+
+.booking .field input:not([type='checkbox']),
+.booking .field select {
+  height: 3.1rem;
+}
+
+.booking .field input[type='date'] {
+  padding-inline: 0.65rem 0.4rem;
+}
+
+.booking input::-webkit-calendar-picker-indicator {
+  margin-left: 0;
+}
+
+.booking.bar {
+  grid-template-columns: 2.2fr 1.1fr 1.1fr 0.7fr 0.7fr auto;
+  gap: 0.5rem 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.booking.bar > .picker,
+.booking.bar > .button {
+  grid-column: auto;
+}
+
+/* A altura do rótulo, para o botão ficar na linha dos campos. */
+.booking.bar > .button {
+  min-height: 3.1rem;
+  margin-top: calc(1.6em + 0.4rem);
+}
+
+.picker {
+  position: relative;
+}
+
+.picker-list {
+  margin-top: 0.4rem;
+  overflow: hidden auto;
+  max-height: 19rem;
+  border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.bar .picker-list {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 5;
+  box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--dark) 35%, transparent);
+}
+
+.picker-list li {
+  display: grid;
+  padding: 0.55rem 0.9rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.picker-list li:hover,
+.picker-list li[aria-selected='true'] {
+  background: var(--background);
+}
+
+.picker-list li span,
+.picker-list p {
+  font-size: 0.95rem;
+}
+
+.picker-list p:not(:empty) {
+  padding: 0.55rem 0.9rem;
+}
+
+.booking-dialog {
+  width: min(34rem, 100% - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.booking-dialog[open] {
+  animation: booking-open 0.45s var(--ease);
+}
+
+.booking-dialog::backdrop {
+  background: color-mix(in srgb, var(--dark) 75%, transparent);
+}
+
+@keyframes booking-open {
+  from {
+    clip-path: inset(30% 20% 0 20% round 20rem);
+  }
+  to {
+    clip-path: inset(0 round 0.75rem);
+  }
+}
+
+html:has(.booking-dialog[open]) {
+  overflow: hidden;
+}
+
+.booking-panel {
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.booking-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.booking-title h2 {
+  font-size: clamp(1.6rem, 5vw, 2.1rem);
+}
+
+.booking-title .menu-button {
+  display: block;
+}
+
 /* Rodapé */
 
 .footer {
@@ -944,7 +1101,32 @@ section.section > h2 {
   }
 }
 
-@media (max-width: 60rem) {
+@media (max-width: 72rem) {
+  .booking.bar {
+    display: none;
+  }
+
+  /* No celular, o botão fica sempre ao alcance do polegar. */
+  .site .header .reserve {
+    position: fixed;
+    inset: auto 1rem calc(1rem + env(safe-area-inset-bottom));
+    padding-block: 0.95rem;
+    box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--dark) 45%, transparent);
+  }
+
+  .site .hotel-hero-actions .button.gold {
+    display: none;
+  }
+
+  .hotel-hero-text,
+  .interlude-text {
+    padding-bottom: 6.5rem;
+  }
+
+  .footer {
+    padding-bottom: 7rem;
+  }
+
   .menu-button {
     display: block;
   }
@@ -960,7 +1142,9 @@ section.section > h2 {
   .header nav.open {
     display: flex;
   }
+}
 
+@media (max-width: 60rem) {
   .form-page {
     grid-template-columns: 1fr;
   }

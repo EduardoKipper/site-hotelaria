@@ -37,6 +37,10 @@ As senhas são cifradas pelo próprio banco, com a extensão `pgcrypto`. Depois 
 
 O movimento é desligado para quem pede menos animação no sistema (`prefers-reduced-motion`).
 
+## Reservas
+
+O botão "Reservar" pede hotel, datas e hóspedes. No admin, cada hotel tem um campo opcional para o link do HBook. Com ele, os dados seguem no endereço, como `checkin`, `checkout`, `adults` e `children`. Sem ele, abre o WhatsApp do hotel com a mensagem pronta. A regra fica em `shared/booking.ts`.
+
 ## Publicação
 
 O site vai para um endereço grátis `workers.dev` da Cloudflare, e o banco fica no Neon. Nenhum domínio é usado.

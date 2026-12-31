@@ -122,6 +122,14 @@ export function HotelEditor() {
               onChange={(email) => change({ email })}
             />
           </div>
+          <TextField
+            label="Link de reservas (opcional)"
+            type="url"
+            hint="Cole o link do HBook deste hotel. As datas e os hóspedes são incluídos nele. Sem o link, o botão Reservar abre o WhatsApp do hotel."
+            value={draft.bookingUrl ?? ''}
+            error={errors.bookingUrl}
+            onChange={(bookingUrl) => change({ bookingUrl })}
+          />
           <PhotoField
             label="Foto principal"
             photo={draft.photo}

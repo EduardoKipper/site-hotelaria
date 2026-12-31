@@ -59,6 +59,8 @@ export type Hotel = {
   /** Somente dígitos, com código do país e DDD. */
   whatsapp: string
   email: string
+  /** Link do HBook. Sem ele, a reserva vai para o WhatsApp do hotel. */
+  bookingUrl?: string
 }
 
 export type HotelEvent = {

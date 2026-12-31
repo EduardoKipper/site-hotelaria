@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { BookingForm } from '../components/BookingForm.tsx'
 import { DestinationIndex } from '../components/DestinationIndex.tsx'
 import { DestinationWindows, MAX_WINDOWS } from '../components/DestinationWindows.tsx'
 import { HotelExplorer } from '../components/HotelExplorer.tsx'
@@ -25,6 +26,7 @@ export function Home() {
             )}
           </div>
         </div>
+        <BookingForm className="booking bar" />
         <DestinationWindows />
       </div>
       {hasMoreDestinations && (
