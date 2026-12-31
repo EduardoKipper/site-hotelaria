@@ -26,6 +26,7 @@ Tudo fica em um PostgreSQL local, na pasta `.data`, que não vai para o GitHub. 
 - `src/pages` e `src/components`: o site
 - `src/admin`: o painel
 - `server`: a API. `server/api.ts` lista as rotas
+- `worker` e `wrangler.jsonc`: a entrada da API na Cloudflare
 - `shared`: tipos e regras dos campos, iguais no site e no servidor
 - `db/schema.sql`: tabelas
 - `db/example`: marca, hotéis e textos fictícios, gravados só quando o banco está vazio
@@ -36,6 +37,14 @@ As senhas são cifradas pelo próprio banco, com a extensão `pgcrypto`. Depois 
 
 O movimento é desligado para quem pede menos animação no sistema (`prefers-reduced-motion`).
 
-## Ainda falta
+## Publicação
 
-- Ligar o site ao banco do Neon e publicar
+O site vai para um endereço grátis `workers.dev` da Cloudflare, e o banco fica no Neon. Nenhum domínio é usado.
+
+1. Copie `.env.example` com o nome `.env` e cole a conexão do Neon na linha `DATABASE_URL`.
+2. Rode `npm run preparar-banco`. Ele cria as tabelas, grava o conteúdo de exemplo se o banco estiver vazio e cria o acesso ao admin. Rode de novo para trocar uma senha esquecida.
+3. No GitHub, em Settings, Secrets and variables, Actions, cadastre `CLOUDFLARE_API_TOKEN` (só com a permissão Workers Scripts: Edit), `CLOUDFLARE_ACCOUNT_ID` e `DATABASE_URL`.
+
+Depois disso, cada envio para `main` confere e publica o site, por `.github/workflows/publicar.yml`. Sem os segredos, ele só confere.
+
+Para testar no computador a versão da Cloudflare com o banco do Neon, use `npm run preview:cloudflare`. Ela mexe nos dados de verdade.

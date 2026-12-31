@@ -53,8 +53,9 @@ export async function hasAdmin(query: Query) {
   return (await query('select 1 from admins limit 1', [])).rows.length > 0
 }
 
-/** Cria o primeiro acesso. Não faz nada se já existir algum. */
-export async function createFirstAdmin(request: Request, body: Body, query: Query) {
+type Account = { name: string; email: string; password: string }
+
+export function checkAccount(body: Body): { account: Account; errors: Errors } {
   const errors: Errors = {}
   const name = asText(body.name)
   const email = asText(body.email).toLowerCase()
@@ -62,12 +63,29 @@ export async function createFirstAdmin(request: Request, body: Body, query: Quer
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Confira o e-mail. Exemplo: nome@email.com'
   const passwordError = checkPassword(body.password)
   if (passwordError) errors.password = passwordError
+  return { account: { name, email, password: String(body.password) }, errors }
+}
+
+/** Cria o acesso, ou troca a senha se o e-mail já existe. Usado só pelo comando que prepara o banco. */
+export async function saveAdmin({ name, email, password }: Account, query: Query) {
+  const { rows } = await query(
+    `insert into admins (name, email, password_hash) values ($1, $2, crypt($3, ${SALT}))
+     on conflict (email) do update set name = excluded.name, password_hash = excluded.password_hash returning id`,
+    [name, email, password],
+  )
+  await query('delete from sessions where admin_id = $1', [rows[0].id])
+  await query('delete from login_attempts where email = $1', [email])
+}
+
+/** Cria o primeiro acesso. Não faz nada se já existir algum. */
+export async function createFirstAdmin(request: Request, body: Body, query: Query) {
+  const { account, errors } = checkAccount(body)
   if (Object.keys(errors).length > 0) return invalid(errors)
 
   const { rows } = await query(
     `insert into admins (name, email, password_hash)
      select $1, $2, crypt($3, ${SALT}) where not exists (select 1 from admins) returning id, name, email`,
-    [name, email, body.password],
+    [account.name, account.email, account.password],
   )
   if (rows.length === 0) return failure(409, 'O primeiro acesso já foi criado. Entre com ele.')
   return startSession(request, rows[0] as Admin, query)

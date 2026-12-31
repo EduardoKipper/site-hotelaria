@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "server", "shared", "db"]
+  "include": ["vite.config.ts", "server", "shared", "db", "worker", "scripts"]
 }

@@ -30,3 +30,7 @@ dist-ssr
 
 # Banco local
 .data
+
+# Cloudflare
+.wrangler
+.dev.vars*

@@ -9,11 +9,14 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "node --test \"server/*.test.ts\"",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preparar-banco": "node scripts/prepare-neon.ts",
+    "preview:cloudflare": "npm run build && wrangler dev"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.2",
     "@fontsource/marcellus": "^6.0.0",
+    "@neondatabase/serverless": "^1.2.2",
     "motion": "^15.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -27,6 +30,10 @@
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.98.0",
     "typescript": "~7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }
