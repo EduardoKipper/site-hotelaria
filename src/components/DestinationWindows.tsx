@@ -6,9 +6,12 @@ import { Picture } from './Picture.tsx'
 /** Mais que isso, as janelas ficam estreitas demais. Os outros destinos ficam no índice da home e em /destinos. */
 export const MAX_WINDOWS = 6
 
-const featured = destinations.slice(0, MAX_WINDOWS)
+// Primeiro os marcados como destaque no admin, depois os outros.
+const featured = [...destinations]
+  .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false))
+  .slice(0, MAX_WINDOWS)
 
-/** Uma janela por destino, na ordem do cadastro. A escolhida se abre e mostra o caminho para os hotéis. */
+/** Uma janela por destino. A escolhida se abre e mostra o caminho para os hotéis. */
 export function DestinationWindows() {
   const [active, setActive] = useState(featured[0]?.slug)
 

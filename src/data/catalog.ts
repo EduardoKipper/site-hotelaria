@@ -1,22 +1,15 @@
-import { fillCatalog } from './demo.ts'
-import { destinations as allDestinations } from './destinations.ts'
-import { hotels as allHotels } from './hotels.ts'
-import { stateName } from './states.ts'
-import { byName, plain } from './text.ts'
-import type { Destination, Hotel } from './types.ts'
+import type { Destination, Hotel } from '../../shared/content.ts'
+import { stateName } from '../../shared/states.ts'
+import { byName, plain } from '../../shared/text.ts'
+import { content } from './source.ts'
 
-const source =
-  import.meta.env.MODE === 'grande'
-    ? fillCatalog(300, 500)
-    : { destinations: allDestinations, hotels: allHotels }
-
-export const hotels = source.hotels
+export const { hotels } = content
 
 const bySlug = new Map(hotels.map((hotel) => [hotel.slug, hotel]))
 const byDestination = Map.groupBy(hotels, (hotel) => hotel.destination)
 
 /** Só os destinos que têm algum hotel, na ordem do cadastro. */
-export const destinations = source.destinations.filter((destination) => byDestination.has(destination.slug))
+export const destinations = content.destinations.filter((destination) => byDestination.has(destination.slug))
 
 /** Estados em ordem alfabética, cada um com seus destinos também em ordem. */
 export const states = [...Map.groupBy(destinations, (destination) => destination.state)]

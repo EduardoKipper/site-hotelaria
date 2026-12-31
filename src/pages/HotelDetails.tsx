@@ -4,7 +4,7 @@ import { ParallaxPhoto } from '../components/ParallaxPhoto.tsx'
 import { Picture } from '../components/Picture.tsx'
 import { findDestination, findHotel, hotelsIn } from '../data/catalog.ts'
 import { site } from '../data/site.ts'
-import { hotelCount } from '../data/text.ts'
+import { hotelCount } from '../../shared/text.ts'
 import { NotFound } from './NotFound.tsx'
 
 const MAX_NEIGHBORS = 4

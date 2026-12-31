@@ -38,7 +38,7 @@ export function Home() {
         <HotelExplorer />
       </section>
       <Interlude />
-      <SocialWindows />
+      {site.social.length > 0 && <SocialWindows />}
     </>
   )
 }

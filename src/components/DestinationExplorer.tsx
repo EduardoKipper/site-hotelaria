@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { hotelsIn, searchDestinations, states } from '../data/catalog.ts'
-import { destinationCount, hotelCount } from '../data/text.ts'
+import { destinationCount, hotelCount } from '../../shared/text.ts'
 import { Explorer } from './Explorer.tsx'
 import { Picture } from './Picture.tsx'
 

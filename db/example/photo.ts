@@ -1,4 +1,4 @@
-import type { Photo } from './types.ts'
+import type { Photo } from '../../shared/content.ts'
 
 /** Foto de exemplo servida pelo Unsplash (licença gratuita). */
 export const unsplash = (id: string, alt: string): Photo => ({

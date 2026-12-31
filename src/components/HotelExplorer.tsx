@@ -1,5 +1,5 @@
 import { searchHotels, states } from '../data/catalog.ts'
-import { hotelCount } from '../data/text.ts'
+import { hotelCount } from '../../shared/text.ts'
 import { Explorer } from './Explorer.tsx'
 import { HotelGrid } from './HotelGrid.tsx'
 

@@ -1,15 +1,19 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Connect, Plugin } from 'vite'
-import type { Query } from './api.ts'
+import type { Query } from './http.ts'
 
-let local: Promise<Query> | undefined
-
-async function openDatabase(): Promise<Query> {
+async function openDatabase(large: boolean): Promise<Query> {
   const { openLocalDatabase } = await import('./local-database.ts')
-  return (await openLocalDatabase('.data/postgres')).query
+  const { exampleContent, largeContent } = await import('../db/example/index.ts')
+  const { query } = large
+    ? await openLocalDatabase(largeContent(), '.data/grande')
+    : await openLocalDatabase(exampleContent, '.data/postgres')
+  return query
 }
 
-async function answer(incoming: IncomingMessage, response: ServerResponse) {
+const isLocal = (address = '') => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(address)
+
+async function answer(incoming: IncomingMessage, response: ServerResponse, database: () => Promise<Query>) {
   const { handleApi } = await import('./api.ts')
   const chunks: Buffer[] = []
   for await (const chunk of incoming) chunks.push(chunk as Buffer)
@@ -20,26 +24,37 @@ async function answer(incoming: IncomingMessage, response: ServerResponse) {
     headers: {
       'content-type': incoming.headers['content-type'] ?? '',
       'content-length': incoming.headers['content-length'] ?? '',
+      cookie: incoming.headers.cookie ?? '',
     },
     body: hasBody ? Buffer.concat(chunks) : undefined,
   })
-  local ??= openDatabase()
-  local.catch(() => (local = undefined))
-  const result = await handleApi(request, await local)
+  const result = await handleApi(request, {
+    query: await database(),
+    allowSetup: isLocal(incoming.socket.remoteAddress),
+  })
   response.statusCode = result.status
-  response.setHeader('content-type', 'application/json')
-  response.end(await result.text())
+  result.headers.forEach((value, name) => response.setHeader(name, value))
+  response.end(Buffer.from(await result.arrayBuffer()))
 }
 
-const middleware: Connect.NextHandleFunction = (request, response, next) => {
-  if (!request.url?.startsWith('/api/')) return next()
-  answer(request, response).catch(next)
-}
-
-/** Atende /api durante o desenvolvimento, com o banco local em .data/postgres. */
+/** Atende /api durante o desenvolvimento, com o banco local na pasta .data. */
 export function localApi(): Plugin {
+  let large = false
+  let opened: Promise<Query> | undefined
+  function database() {
+    opened ??= openDatabase(large).catch((error: unknown) => {
+      opened = undefined
+      throw error
+    })
+    return opened
+  }
+  const middleware: Connect.NextHandleFunction = (request, response, next) => {
+    if (!request.url?.startsWith('/api/')) return next()
+    answer(request, response, database).catch(next)
+  }
   return {
     name: 'local-api',
+    configResolved: (config) => void (large = config.mode === 'grande'),
     configureServer: (server) => void server.middlewares.use(middleware),
     configurePreviewServer: (server) => void server.middlewares.use(middleware),
   }

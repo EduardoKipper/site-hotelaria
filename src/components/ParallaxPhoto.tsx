@@ -1,7 +1,7 @@
 import { useReducedMotion, useScroll, useTransform } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useRef } from 'react'
-import type { Photo } from '../data/types.ts'
+import type { Photo } from '../../shared/content.ts'
 import { Picture } from './Picture.tsx'
 
 type Props = { photo: Photo; sizes: string; className?: string; priority?: boolean }

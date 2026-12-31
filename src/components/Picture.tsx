@@ -1,4 +1,4 @@
-import type { Photo } from '../data/types.ts'
+import type { Photo } from '../../shared/content.ts'
 
 const widths = [480, 800, 1200, 1800]
 

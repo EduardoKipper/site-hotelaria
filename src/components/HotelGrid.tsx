@@ -1,4 +1,4 @@
-import type { Hotel } from '../data/types.ts'
+import type { Hotel } from '../../shared/content.ts'
 import { HotelCard } from './HotelCard.tsx'
 
 /** Em listas longas, os cartões ficam menores e iguais, mais fáceis de percorrer. */

@@ -1,7 +1,7 @@
 import { unsplash } from './photo.ts'
-import type { Hotel } from './types.ts'
+import type { Hotel } from '../../shared/content.ts'
 
-// Hotéis fictícios. Para incluir outro, acrescente um item: a página dele é criada sozinha.
+// Hotéis fictícios, gravados no banco na primeira vez.
 // O WhatsApp e os e-mails são marcadores e precisam ser trocados pelos reais.
 const contact = { whatsapp: '5500000000000', email: 'reservas@example.com' }
 

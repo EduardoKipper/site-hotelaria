@@ -1,4 +1,4 @@
-/* As cores vêm de src/data/site.ts. */
+/* As cores vêm do banco e mudam no admin. */
 *,
 *::before,
 *::after {
@@ -24,6 +24,13 @@ body {
   flex-direction: column;
   background: var(--background);
   color: var(--text);
+}
+
+.load-failure {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
 }
 
 main {

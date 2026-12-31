@@ -3,7 +3,7 @@ import { FormPage } from '../components/FormPage.tsx'
 import { Field, SiteForm } from '../components/SiteForm.tsx'
 import { hotels } from '../data/catalog.ts'
 import { site } from '../data/site.ts'
-import { byName } from '../data/text.ts'
+import { byName } from '../../shared/text.ts'
 
 const hotelNames = [...hotels].sort(byName).map((hotel) => hotel.name)
 

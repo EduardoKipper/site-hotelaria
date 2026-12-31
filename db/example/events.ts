@@ -1,5 +1,5 @@
 import { unsplash } from './photo.ts'
-import type { HotelEvent } from './types.ts'
+import type { HotelEvent } from '../../shared/content.ts'
 
 export const events: HotelEvent[] = [
   {

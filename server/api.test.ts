@@ -2,14 +2,16 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import type { PGlite } from '@electric-sql/pglite'
 import { MAX_RESUME_BYTES } from '../shared/forms.ts'
-import { handleApi, type Query } from './api.ts'
+import { exampleContent } from '../db/example/index.ts'
+import { handleApi } from './api.ts'
+import type { Query } from './http.ts'
 import { openLocalDatabase } from './local-database.ts'
 
 let database: PGlite
 let query: Query
 
 before(async () => {
-  ;({ database, query } = await openLocalDatabase())
+  ;({ database, query } = await openLocalDatabase(exampleContent))
 })
 after(() => database.close())
 
@@ -40,7 +42,7 @@ function post(path: string, body: unknown, headers: Record<string, string> = {})
       },
       body: text,
     }),
-    query,
+    { query },
   )
 }
 
@@ -104,7 +106,7 @@ test('não mostra detalhes quando o banco falha', async () => {
       headers: { 'content-type': 'application/json', 'content-length': String(text.length) },
       body: text,
     }),
-    () => Promise.reject(new Error('detalhe interno')),
+    { query: () => Promise.reject(new Error('detalhe interno')) },
   )
   assert.equal(response.status, 500)
   assert.doesNotMatch(await response.text(), /detalhe interno/)

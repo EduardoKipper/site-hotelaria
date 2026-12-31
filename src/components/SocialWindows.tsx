@@ -2,7 +2,7 @@ import { useReducedMotion, useScroll, useTransform, type MotionValue } from 'mot
 import * as m from 'motion/react-m'
 import { useRef } from 'react'
 import { site } from '../data/site.ts'
-import type { SocialLink } from '../data/types.ts'
+import type { SocialLink } from '../../shared/content.ts'
 import { Picture } from './Picture.tsx'
 
 const distances = [70, -50, 110]

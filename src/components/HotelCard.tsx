@@ -2,7 +2,7 @@ import { useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import { Link, useViewTransitionState } from 'react-router'
 import { findDestination } from '../data/catalog.ts'
-import type { Hotel } from '../data/types.ts'
+import type { Hotel } from '../../shared/content.ts'
 import { Picture } from './Picture.tsx'
 
 // Cada foto se abre só na primeira vez, para não repetir ao voltar de uma página de hotel.

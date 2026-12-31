@@ -1,7 +1,7 @@
 import { destinations } from './destinations.ts'
 import { hotels } from './hotels.ts'
-import { plain } from './text.ts'
-import type { Destination, Hotel } from './types.ts'
+import { slugify } from '../../shared/text.ts'
+import type { Destination, Hotel } from '../../shared/content.ts'
 
 const beginnings = [
   'Águas', 'Barra', 'Campos', 'Enseada', 'Lagoa', 'Monte', 'Morro', 'Pedra', 'Ponta', 'Porto',
@@ -16,8 +16,6 @@ const states = [
   'MA', 'PA', 'AM', 'TO',
 ]
 const kinds = ['Hotel', 'Pousada', 'Casa']
-
-const slugify = (text: string) => plain(text).replace(/[^a-z0-9]+/g, '-')
 
 /** Catálogo grande com lugares e hotéis inventados, para testar o site cheio (npm run dev:grande). */
 export function fillCatalog(destinationTotal: number, hotelTotal: number) {

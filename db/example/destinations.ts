@@ -1,5 +1,5 @@
 import { unsplash } from './photo.ts'
-import type { Destination } from './types.ts'
+import type { Destination } from '../../shared/content.ts'
 
 export const destinations: Destination[] = [
   {

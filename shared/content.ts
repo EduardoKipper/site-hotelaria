@@ -43,6 +43,8 @@ export type Destination = {
   state: string
   description: string
   photo: Photo
+  /** Aparece primeiro nas janelas da home. */
+  featured?: boolean
 }
 
 export type Hotel = {
@@ -67,3 +69,32 @@ export type HotelEvent = {
   description: string
   photo: Photo
 }
+
+export type Content = { site: SiteContent; destinations: Destination[]; hotels: Hotel[]; events: HotelEvent[] }
+
+export const defaultTheme: Theme = {
+  background: '#f8e8ce',
+  surface: '#fff8ec',
+  text: '#012825',
+  dark: '#012825',
+  primary: '#01433f',
+  onPrimary: '#f8e8ce',
+  accent: '#bc9459',
+}
+
+export const textKeys = [
+  'homeTitle',
+  'homeIntro',
+  'homeHotelsTitle',
+  'homeDestinationsTitle',
+  'interludeTitle',
+  'interludeText',
+  'socialTitle',
+  'socialText',
+  'hotelsIntro',
+  'destinationsIntro',
+  'eventsIntro',
+  'careersIntro',
+  'partnersIntro',
+  'footerNote',
+] as const satisfies (keyof SiteContent['texts'])[]

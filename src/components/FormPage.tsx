@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Photo } from '../data/types.ts'
+import type { Photo } from '../../shared/content.ts'
 import { PageHeader } from './PageHeader.tsx'
 import { ParallaxPhoto } from './ParallaxPhoto.tsx'
 
